@@ -1,0 +1,42 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
+  "serialNumber": "urn:uuid:f12ca849-8763-44a5-bacd-394abb23b402",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-07-18T21:16:17.446Z",
+    "tools": [
+      {
+        "vendor": "K0NSULT",
+        "name": "sbom.mjs",
+        "version": "1.0.0"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "bom-ref": "k0nsult-opensource-surface",
+      "name": "K0NSULT open-source surface (ai-truth / uni0nai / ipIII)",
+      "version": "1.0.0"
+    },
+    "properties": [
+      {
+        "name": "k0nsult:root",
+        "value": "C:/Users/USER/Desktop/K0NSULT-OSS/k0nsult-eu-shield"
+      },
+      {
+        "name": "k0nsult:scope",
+        "value": "strona/*.html + strona/model_map/*.json + moduly + node deps"
+      },
+      {
+        "name": "k0nsult:license_proposed",
+        "value": "Apache-2.0 (patrz LICENSE.proposed)"
+      },
+      {
+        "name": "k0nsult:stats",
+        "value": "{\"total\":0,\"files_html\":0,\"data_json\":0,\"modules_js\":0,\"node_libraries\":0}"
+      }
+    ]
+  },
+  "components": []
+}

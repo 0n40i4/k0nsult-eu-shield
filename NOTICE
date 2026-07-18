@@ -1,0 +1,34 @@
+k0nsult-eu-shield — K0NSULT EU regulatory-transparency surfaces
+Copyright 2026 K0NSULT / 0n40i4
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+================================================================================
+SCOPE
+================================================================================
+OPEN (Apache-2.0) — the EU-layer transparency surfaces in surfaces/:
+  - ai-truth-unia            — EU-level correspondence & monitoring track
+  - ai-truth-tarcza          — evidence-coverage "shield" (PL + EU)
+  - ai-truth-mapa-ue         — EU map of authorities/events
+  - ai-truth-ranking-ue      — EU authority ranking
+  - ai-truth-regulatorzy-eu  — EU regulators registry (public DPA / AI-Office contacts)
+  - ai-truth-kampania-eu     — EU campaign surface
+  - ai-truth-ai-act-dashboard — AI Act (art.50 / high-risk) status dashboard
+
+NOT INCLUDED (proprietary, never open-sourced):
+  - the k0nsult.cloud orchestration ENGINE. These surfaces call a small federation
+    API (/api/agents, /api/federation/roster, /api/scores, /api/messages, /api/send)
+    — that API is the integration boundary; the engine behind it is proprietary and
+    is NOT part of this repository.
+  - personal data (PII), secrets, keys (No Password Custody).
+
+The email addresses inside these pages are PUBLIC institutional contacts of EU data
+protection authorities and the EU AI Office — regulatory registry data, not PII.
+
+================================================================================
+DOCTRINE (invariant)
+================================================================================
+  - claim <= proof (evidence-first; "100%" means evidence coverage, not impenetrability)
+  - Human Override Always
+  - art.50 AI Act — labelling AI-generated content
+  - agents-not-people — only agents are scored; ZERO scoring of natural persons

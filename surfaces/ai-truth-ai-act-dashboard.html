@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#060b06">
+  <title>K0NSULT — Dashboard gotowości AI Act PL (nieoficjalny) | MC-IMPL F7 MC-7.1</title>
+  <meta name="description" content="Nieoficjalny monitoring badawczo-techniczny stanu wdrożenia AI Act w Polsce. Luki, organ docelowy, piaskownice, skargi art.85, incydenty art.73, rejestry. Opracowanie: K0NSULT Sp. z o.o.">
+  <link rel="canonical" href="https://k0nsult.cloud/envois/ai-truth-ai-act-dashboard" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="K0NSULT">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:title" content="K0NSULT — Dashboard gotowości AI Act PL (nieoficjalny) | MC-IMPL F7 MC-7.1">
+  <meta property="og:description" content="Nieoficjalny monitoring badawczo-techniczny stanu wdrożenia AI Act w Polsce. Luki, organ docelowy, piaskownice, skargi art.85, incydenty art.73, rejestry. Opracowanie: K0NSULT Sp. z o.o.">
+  <meta property="og:url" content="https://k0nsult.cloud/envois/ai-truth-ai-act-dashboard">
+  <meta property="og:image" content="https://k0nsult.cloud/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="K0NSULT — Dashboard gotowości AI Act PL (nieoficjalny) | MC-IMPL F7 MC-7.1">
+  <meta name="twitter:description" content="Nieoficjalny monitoring badawczo-techniczny stanu wdrożenia AI Act w Polsce. Luki, organ docelowy, piaskownice, skargi art.85, incydenty art.73, rejestry. Opracowanie: K0NSULT Sp. z o.o.">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","name":"K0NSULT — Dashboard gotowości AI Act PL (nieoficjalny) | MC-IMPL F7 MC-7.1","description":"Nieoficjalny monitoring badawczo-techniczny stanu wdrożenia AI Act w Polsce. Luki, organ docelowy, piaskownice, skargi art.85, incydenty art.73, rejestry. Opracowanie: K0NSULT Sp. z o.o.","url":"https://k0nsult.cloud/envois/ai-truth-ai-act-dashboard","inLanguage":"pl","isPartOf":{"@type":"WebSite","name":"K0NSULT","url":"https://k0nsult.cloud"},"publisher":{"@type":"Organization","name":"K0NSULT Sp. z o.o.","url":"https://k0nsult.cloud","identifier":"KRS 0001239441"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://k0nsult.cloud/"},{"@type":"ListItem","position":2,"name":"envois","item":"https://k0nsult.cloud/envois"},{"@type":"ListItem","position":3,"name":"ai-truth-ai-act-dashboard","item":"https://k0nsult.cloud/envois/ai-truth-ai-act-dashboard"}]}}
+  </script>
+  <style>
+    :root{--bg:#060b06;--bg2:#0a0f0a;--panel:#0e160e;--border:#1a2e1a;--border2:#243c24;
+      --phosphor:#39ff14;--phosphor3:#166b0a;--amber:#ffb700;--red:#ff3333;--cyan:#00e5ff;
+      --text:#c8e8c8;--text2:#8ab08a;--text3:#4a6a4a;--font-mono:'JetBrains Mono','Share Tech Mono','Courier New',monospace;}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-mono);line-height:1.6;padding:0 0 4rem;font-size:15px}
+    a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+    .wrap{max-width:960px;margin:0 auto;padding:0 1.2rem}
+    header{border-bottom:1px solid var(--border);background:var(--bg2);padding:1rem 0;margin-bottom:2rem;position:sticky;top:0;z-index:5}
+    header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+    .brand{color:var(--phosphor);font-weight:700}.brand span{color:var(--text3);font-weight:400}
+    nav a{color:var(--text2);margin-left:1.1rem;font-size:13px}
+    .crumb{color:var(--text3);font-size:12px;margin-bottom:.8rem}
+    h1{color:var(--phosphor);font-size:1.7rem;margin-bottom:.5rem}
+    h2{color:var(--text);font-size:1.15rem;margin:2.2rem 0 .8rem;padding-bottom:.4rem;border-bottom:1px dashed var(--border2)}
+    h3{color:var(--text);font-size:1rem;margin:.8rem 0 .4rem}
+    p{margin:.6rem 0}.lede{color:var(--text2);margin:.6rem 0 1.2rem;font-size:15.5px}
+    .hero{background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--phosphor);border-radius:6px;padding:1.3rem 1.4rem;margin:1.2rem 0}
+    .hero .claim{color:var(--phosphor);font-size:1.15rem;font-weight:700}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.9rem;margin:1rem 0}
+    .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;margin:1rem 0}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:1rem 1.1rem}
+    .card h3{color:var(--phosphor);font-size:.95rem;margin-bottom:.35rem}
+    .card p{color:var(--text2);font-size:13px;margin:.2rem 0}
+    .tag{display:inline-block;font-size:11px;border:1px solid var(--border2);border-radius:3px;padding:.05rem .4rem;color:var(--text3);margin-left:.4rem}
+    .tag.green{color:var(--phosphor);border-color:var(--phosphor3)}
+    .tag.amber{color:var(--amber);border-color:var(--amber)}
+    table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:13.5px}
+    th,td{border:1px solid var(--border2);padding:.5rem .65rem;text-align:left;vertical-align:top}
+    th{background:var(--bg2);color:var(--text2)}
+    ul{margin:.5rem 0 .5rem 1.3rem}li{margin:.3rem 0}
+    .status{font-size:11px;padding:.05rem .4rem;border-radius:3px;white-space:nowrap}
+    .s-live{color:var(--phosphor);border:1px solid var(--phosphor3)}
+    .s-data{color:var(--cyan);border:1px solid #135}
+    .s-soon{color:var(--text3);border:1px solid var(--border2)}
+    .disclaimer{border:1px solid var(--amber);border-radius:4px;background:rgba(255,183,0,.05);padding:.9rem 1.1rem;margin:1.8rem 0;font-size:13px}
+    .disclaimer b{color:var(--amber)}
+    .principle{border:1px solid var(--border2);border-radius:4px;background:var(--bg2);padding:.8rem 1.1rem;margin:1rem 0;font-size:13.5px}
+    .principle b{color:var(--phosphor)}
+    .chip{display:inline-block;font-size:10px;font-weight:700;border-radius:3px;padding:.05rem .45rem;white-space:nowrap;font-family:var(--font-mono)}
+    .chip-proof{background:rgba(57,255,20,.12);color:#39ff14;border:1px solid #166b0a}
+    .chip-project{background:rgba(255,183,0,.10);color:#ffb700;border:1px solid #7a5500}
+    .chip-gap{background:rgba(255,51,51,.08);color:#ff3333;border:1px solid #7a0000}
+    .chip-needs{background:rgba(0,229,255,.08);color:#00e5ff;border:1px solid #005566}
+    .critical{border:1px solid var(--red);border-radius:4px;background:rgba(255,51,51,.06);padding:1rem 1.2rem;margin:1.4rem 0;font-size:13.5px}
+    .critical b{color:var(--red)}
+    .bignum{color:var(--cyan);font-size:1.5rem;font-weight:700}
+    .stat{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:.9rem 1rem;text-align:center}
+    .stat .lbl{color:var(--text3);font-size:12px;display:block;margin-top:.2rem}
+    .stat-gap{border-color:#7a0000}
+    .stat-gap .bignum{color:#ff3333}
+    .stat-nc{border-color:#005566}
+    .stat-nc .bignum{color:#00e5ff}
+    .banner-unofficial{background:rgba(255,183,0,.09);border:2px solid var(--amber);border-radius:6px;padding:1rem 1.3rem;margin:.8rem 0 1.6rem;font-size:13.5px;font-weight:700;color:var(--amber);text-align:center;letter-spacing:.01em}
+    .banner-unofficial span{font-weight:400;color:var(--text2);display:block;margin-top:.25rem;font-size:12.5px}
+    footer{margin-top:3rem;border-top:1px solid var(--border);padding-top:1rem;color:var(--text3);font-size:12px}
+    footer .ver{color:var(--phosphor3)}
+    .faq-item{border:1px solid var(--border2);border-radius:4px;background:var(--bg2);padding:.8rem 1.1rem;margin:.6rem 0}
+    .faq-item .q{color:var(--phosphor);font-size:.95rem;margin-bottom:.35rem}
+    .faq-item .a{color:var(--text2);font-size:13px}
+    .section-id{font-size:11px;color:var(--text3);margin-left:.5rem}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+    @media(max-width:600px){.two-col{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">K0NSULT<span>&nbsp;//&nbsp;envois/ai-truth-ai-act-dashboard</span></div>
+      <nav>
+        <a href="/">Start</a>
+        <a href="/ai-truth">AI Truth</a>
+        <a href="/ai-truth/piaskownica">Piaskownica</a>
+        <a href="/ai-truth/procedury">Procedury</a>
+        <a href="/evidence-index">Dowody</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="crumb">
+      <a href="/">k0nsult.cloud</a> /
+      <a href="/ai-truth">ai-truth</a> /
+      ai-act-dashboard &nbsp;·&nbsp; ref: MC-IMPL F7 MC-7.1
+    </div>
+
+    <h1>Dashboard gotowości AI Act PL</h1>
+    <p class="lede">Nieoficjalny monitoring badawczo-techniczny stanu wdrożenia rozporządzenia UE 2024/1689 (AI Act) w Polsce.
+      Podstawa: projekt ustawy Rady Ministrów z 31.03.2026 oraz publicznie dostępne informacje urzędowe.
+      Opracowanie: K0NSULT Sp. z o.o. Zasada: <b>claim ≤ proof</b>.</p>
+
+    <!-- BANNER NIEOFICJALNY - WYMAGANY -->
+    <div class="banner-unofficial">
+      ⚠ NIEOFICJALNY monitoring badawczo-techniczny — NIE dashboard państwowy / urzędowy
+      <span>Strona nie reprezentuje żadnego organu publicznego. Nie stanowi stanowiska Ministerstwa Cyfryzacji
+      ani żadnej instytucji rządowej. Źródłem są publicznie dostępne dokumenty;
+      statusy odzwierciedlają stan wiedzy na 2026-06-10 i podlegają aktualizacji.</span>
+    </div>
+
+    <div class="critical">
+      <b>⚠ Zastrzeżenie metodologiczne:</b> Niniejszy dokument opisuje luki systemowe zidentyfikowane w oparciu
+      o publicznie dostępne projekty aktów prawnych. Sformułowania „projekt ustawy przewiduje" odnoszą się
+      do projektu Rady Ministrów z 31.03.2026 (status: <span class="chip chip-project">PROJEKT</span>).
+      Polska <b>nie uchwaliła jeszcze ustawy krajowej</b> wdrażającej AI Act. Dokument NIE stanowi
+      oskarżenia żadnego organu. Claim ≤ proof — twierdzenia bez potwierdzenia oznaczono
+      <span class="chip chip-needs">NEEDS_CONFIRMATION</span>.
+    </div>
+
+    <!-- STATYSTYKI ZBIORCZE -->
+    <h2>Podsumowanie luk <span class="section-id">/ dane: AI_ACT_IMPLEMENTATION_GAPS_PL.md v1.0</span></h2>
+    <div class="grid4">
+      <div class="stat"><span class="bignum">19</span><span class="lbl">luk zidentyfikowanych</span></div>
+      <div class="stat stat-gap"><span class="bignum" style="color:#ff3333">10</span><span class="lbl">GAP — brak implementacji</span></div>
+      <div class="stat stat-nc"><span class="bignum" style="color:#00e5ff">9</span><span class="lbl">NEEDS_CONFIRMATION</span></div>
+      <div class="stat"><span class="bignum" style="color:#8ab08a">0</span><span class="lbl">PARTIAL / potwierdzone</span></div>
+    </div>
+
+    <div class="principle">
+      <b>Legenda chipów:</b>
+      <span class="chip chip-proof">PROOF</span> dowód publiczny istnieje i weryfikowalny ·
+      <span class="chip chip-project">PROJEKT</span> przewidziane w projekcie ustawy RM 31.03.2026 (NIE uchwalone) ·
+      <span class="chip chip-gap">GAP</span> brak implementacji, wymóg UE obowiązuje ·
+      <span class="chip chip-needs">NEEDS_CONFIRMATION</span> nie udało się potwierdzić ani zaprzeczyć na podstawie publicznych źródeł
+    </div>
+
+    <!-- 1. ORGAN DOCELOWY -->
+    <h2>1. Organ docelowy — Komisja Rozwoju i Bezpieczeństwa AI (KONAI) <span class="section-id">art. 70 AI Act</span></h2>
+    <p>Projekt ustawy RM z 31.03.2026 przewiduje powołanie Krajowego Organu Nadzoru AI (KONAI).
+      Szczegółowy model organizacyjny wymaga potwierdzenia w tekście projektu.
+      Polska <b>nie opublikowała</b> oficjalnego wyznaczenia organu jako organu nadzoru AI w rozumieniu art. 70.</p>
+
+    <table>
+      <thead>
+        <tr><th>Element</th><th>Stan faktyczny</th><th>Status</th><th>Źródło / Uwaga</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Wyznaczenie organu krajowego (art. 70)</td>
+          <td>Projekt ustawy przewiduje KONAI; model organizacyjny (nowy urząd vs rozszerzenie UKE/UODO/URE) — do potwierdzenia</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+          <td>Projekt RM 31.03.2026</td>
+        </tr>
+        <tr>
+          <td>Zasoby kadrowe i budżetowe (art. 70 ust. 2)</td>
+          <td>Projekt ustawy przewiduje przepisy o finansowaniu — liczba etatów i budżet KONAI nie są publicznie dostępne</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+          <td>Brak publicznej OSF</td>
+        </tr>
+        <tr>
+          <td>Punkt kontaktowy dla podmiotów zobowiązanych</td>
+          <td>Brak dedykowanego adresu e-mail / strony FAQ AI Act opublikowanej przez MC</td>
+          <td><span class="chip chip-gap">GAP</span></td>
+          <td>art. 70 ust. 2 lit. f AI Act</td>
+        </tr>
+        <tr>
+          <td>Wytyczne branżowe dla sektorów Annex III</td>
+          <td>Brak opublikowanych wytycznych dla edukacji, zatrudnienia, infrastruktury krytycznej, wymiaru sprawiedliwości</td>
+          <td><span class="chip chip-gap">GAP</span></td>
+          <td>Annex III AI Act</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:4px;padding:.7rem 1rem;font-size:13px;color:var(--text2)">
+      <b style="color:var(--text)">Pytania otwarte:</b> Który urząd zostanie wyznaczony jako KONAI?
+      Czy nowy urząd, czy rozszerzenie kompetencji istniejącego organu? Jaki harmonogram powołania?
+      Czy projekt ustawy zawiera konkretne etaty i budżet?
+    </div>
+
+    <!-- 2. PIASKOWNICA -->
+    <h2>2. Piaskownica regulacyjna AI <span class="section-id">art. 57 AI Act — termin: 2 sierpnia 2026</span></h2>
+    <p>AI Act zobowiązuje państwa członkowskie do ustanowienia co najmniej jednej piaskownicy regulacyjnej AI
+      <b>do 2 sierpnia 2026 r.</b> Polska nie ogłosiła oficjalnie programu sandbox AI ani naboru uczestników.</p>
+
+    <table>
+      <thead>
+        <tr><th>Element</th><th>Stan faktyczny</th><th>Status</th><th>Termin / Uwaga</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ustanowienie krajowej piaskownicy AI (art. 57 ust. 1)</td>
+          <td>Projekt ustawy przewiduje przepisy dotyczące sandbox — organ prowadzący i model organizacyjny wymagają potwierdzenia</td>
+          <td><span class="chip chip-gap">GAP</span></td>
+          <td>Deadline: 02.08.2026</td>
+        </tr>
+        <tr>
+          <td>Nabór uczestników — MŚP i startupy (art. 57 ust. 2)</td>
+          <td>Brak ogłoszenia naboru; brak krajowych wytycznych o warunkach uczestnictwa MŚP</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+          <td>art. 57 ust. 2 AI Act</td>
+        </tr>
+        <tr>
+          <td>Organ prowadzący sandbox</td>
+          <td>Nieokreślony — do potwierdzenia w tekście projektu ustawy</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+          <td>Projekt RM 31.03.2026</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="critical" style="margin:.8rem 0">
+      <b>ZAKAZ terminologiczny (claim ≤ proof):</b> Żadna piaskownica w Polsce nie ma statusu
+      „oficjalnej piaskownicy regulacyjnej AI Act" do czasu formalnego powołania przez właściwy organ
+      i ogłoszenia naboru. Sformułowania takie jak „certified sandbox", „official sandbox", „rejestr urzędowy"
+      NIE mają podstaw w publicznie dostępnych dokumentach na dzień 2026-06-10.
+    </div>
+
+    <!-- 3. SKARGI ART. 85 -->
+    <h2>3. Skargi osób fizycznych i prawnych <span class="section-id">art. 85 AI Act</span></h2>
+    <p>Art. 85 AI Act przyznaje każdej osobie fizycznej lub prawnej prawo do złożenia skargi
+      do organu nadzoru na naruszenie AI Act. Polska nie udostępniła dedykowanego formularza,
+      platformy ani procedury.</p>
+
+    <table>
+      <thead>
+        <tr><th>Element</th><th>Stan faktyczny</th><th>Status</th><th>Uwaga</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Dedykowana procedura / formularz skargi</td>
+          <td>Brak opublikowanego formularza online ani procedury przyjmowania skarg AI Act przez polskie organy</td>
+          <td><span class="chip chip-gap">GAP</span></td>
+          <td>art. 85 ust. 1 AI Act</td>
+        </tr>
+        <tr>
+          <td>Informowanie skarżącego o przebiegu postępowania (art. 85 ust. 3)</td>
+          <td>Może podlegać KPA lub lex specialis — wymaga potwierdzenia w tekście projektu ustawy</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+          <td>Projekt RM 31.03.2026</td>
+        </tr>
+        <tr>
+          <td>Termin rozpatrzenia skargi</td>
+          <td>Nieznany — szczegółowy tryb i terminy do potwierdzenia</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+          <td>Projekt RM 31.03.2026</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 4. INCYDENTY ART. 73 -->
+    <h2>4. Zgłaszanie poważnych incydentów <span class="section-id">art. 73 AI Act — termin 72h</span></h2>
+    <p>Art. 73 AI Act nakłada na dostawców systemów AI wysokiego ryzyka obowiązek zgłaszania poważnych
+      incydentów do organu nadzoru rynku. Polska nie udostępniła dedykowanego kanału zgłoszeniowego.</p>
+
+    <table>
+      <thead>
+        <tr><th>Element</th><th>Stan faktyczny</th><th>Status</th><th>Uwaga</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Punkt kontaktowy do zgłaszania incydentów (kanał e-mail / formularz / system IT)</td>
+          <td>Brak dedykowanego kanału zgłoszeniowego opublikowanego przez polskie organy</td>
+          <td><span class="chip chip-gap">GAP</span></td>
+          <td>art. 73 ust. 1 AI Act</td>
+        </tr>
+        <tr>
+          <td>Definicja „poważnego incydentu" w prawie krajowym (art. 3 pkt 49)</td>
+          <td>Projekt ustawy może zawierać delegację do wytycznych KONAI lub EAIB — brak publikacji krajowych wytycznych interpretacyjnych</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+          <td>art. 3 pkt 49 AI Act</td>
+        </tr>
+        <tr>
+          <td>Termin 72h — przepisy wykonawcze</td>
+          <td>Termin wynika bezpośrednio z AI Act; krajowe przepisy procedurale uszczegółowające — brak publikacji</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+          <td>art. 73 ust. 3 AI Act</td>
+        </tr>
+        <tr>
+          <td>Integracja z unijną bazą EASA/RAPEX lub nowym systemem krajowym</td>
+          <td>Nieznana — do potwierdzenia w projekcie ustawy lub przepisach wykonawczych</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+          <td>Pytanie otwarte</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 5. REJESTRY -->
+    <h2>5. Rejestry systemów AI <span class="section-id">art. 71 AI Act</span></h2>
+    <p>Art. 71 AI Act przewiduje unijną bazę danych systemów AI wysokiego ryzyka prowadzoną przez KE.
+      Obowiązek rejestracji spoczywa na dostawcach — państwa członkowskie powinny zapewnić wytyczne
+      ułatwiające rejestrację i wykaz systemów AI używanych przez organy publiczne.</p>
+
+    <table>
+      <thead>
+        <tr><th>Element</th><th>Stan faktyczny</th><th>Status</th><th>Uwaga</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Krajowe wytyczne dot. rejestracji w unijnej bazie KE</td>
+          <td>Brak opublikowanych wytycznych; projekt ustawy może zawierać przepisy — do potwierdzenia</td>
+          <td><span class="chip chip-gap">GAP</span></td>
+          <td>art. 71 AI Act</td>
+        </tr>
+        <tr>
+          <td>Publiczny wykaz systemów AI organów publicznych (art. 71 ust. 4)</td>
+          <td>Polska nie opublikowała wykazu ani procedury inwentaryzacji systemów AI w administracji publicznej</td>
+          <td><span class="chip chip-gap">GAP</span></td>
+          <td>art. 71 ust. 4 AI Act</td>
+        </tr>
+        <tr>
+          <td>Krajowy wykaz pomocniczy prowadzony przez KONAI</td>
+          <td>Nieznany — do potwierdzenia po powołaniu KONAI i uchwaleniu ustawy</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+          <td>Pytanie otwarte</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 6. WZORY DOKUMENTÓW -->
+    <h2>6. Wzory dokumentów dla podmiotów zobowiązanych <span class="section-id">art. 11, 13, 47 AI Act</span></h2>
+    <p>Polska nie opublikowała wzorów ani szablonów dokumentacji technicznej, deklaracji zgodności
+      ani instrukcji użytkownika dla systemów AI wysokiego ryzyka.</p>
+
+    <table>
+      <thead>
+        <tr><th>Wzór / dokument</th><th>Podstawa prawna</th><th>Stan faktyczny</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Wzór dokumentacji technicznej</td>
+          <td>art. 11 + Annex IV AI Act</td>
+          <td>Brak polskiego wzoru / szablonu — projekt ustawy może przewidywać rozporządzenie wykonawcze</td>
+          <td><span class="chip chip-gap">GAP</span></td>
+        </tr>
+        <tr>
+          <td>Wzór deklaracji zgodności UE</td>
+          <td>art. 47 AI Act</td>
+          <td>Brak polskiego wzoru; KE może opublikować wzór unijny — stan wymaga weryfikacji</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+        </tr>
+        <tr>
+          <td>Wzór / wytyczne instrukcji użytkownika PL</td>
+          <td>art. 13 AI Act</td>
+          <td>Brak krajowych wytycznych co do minimalnej zawartości instrukcji w języku polskim</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 7. STATUS USTAWOWY -->
+    <h2>7. Status ustawowy — projekt ustawy RM 31.03.2026</h2>
+    <p>Polska wdrożenie AI Act opiera się na projekcie ustawy Rady Ministrów z 31.03.2026.
+      Poniżej kluczowe etapy procesu legislacyjnego i ich status.</p>
+
+    <table>
+      <thead>
+        <tr><th>Etap</th><th>Stan</th><th>Status</th><th>Uwaga</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Projekt ustawy RM 31.03.2026</td>
+          <td>Projekt przygotowany przez Radę Ministrów</td>
+          <td><span class="chip chip-project">PROJEKT</span></td>
+          <td>Nie jest ustawą uchaloną przez Sejm</td>
+        </tr>
+        <tr>
+          <td>Uchwalenie przez Sejm RP</td>
+          <td>Brak informacji o uchwaleniu na dzień 2026-06-10</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+          <td>Monitoring legislacyjny — weryfikacja wymagana</td>
+        </tr>
+        <tr>
+          <td>Powołanie KONAI</td>
+          <td>Przewidziane w projekcie ustawy; model organizacyjny — do potwierdzenia</td>
+          <td><span class="chip chip-project">PROJEKT</span></td>
+          <td>Wymaga wejścia ustawy w życie</td>
+        </tr>
+        <tr>
+          <td>Akty wykonawcze (rozporządzenia)</td>
+          <td>Nieznane — projekt ustawy może przewidywać delegacje do rozporządzeń wykonawczych</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+          <td>Wzory, procedury, wytyczne KONAI</td>
+        </tr>
+        <tr>
+          <td>Terminy stosowania AI Act (UE 2024/1689)</td>
+          <td>02.02.2025 — zakazy; 02.08.2025 — GPAI; 02.08.2026 — systemy wysokiego ryzyka (sandbox)</td>
+          <td><span class="chip chip-proof">PROOF</span></td>
+          <td>Rozp. UE 2024/1689 — bezpośrednie stosowanie w PL</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 8. STATUS ODPOWIEDZI ORGANÓW -->
+    <h2>8. Status odpowiedzi organów — wyniki korespondencji K0NSULT</h2>
+    <p>K0NSULT Sp. z o.o. prowadziła korespondencję z organami administracji w sprawach AI Act.
+      Poniżej zestawienie na podstawie udokumentowanego dialogu (evidence-index programu ENVOIS 3.0).</p>
+
+    <div class="grid4">
+      <div class="stat"><span class="bignum">16</span><span class="lbl">pism wysłanych</span></div>
+      <div class="stat"><span class="bignum">11</span><span class="lbl">odpowiedzi instytucji</span></div>
+      <div class="stat"><span class="bignum">7</span><span class="lbl">UPO e-Doręczeń</span></div>
+      <div class="stat stat-nc"><span class="bignum" style="color:#00e5ff">0</span><span class="lbl">potwierdzeń wdrożenia KONAI</span></div>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Organ / Instytucja</th><th>Odpowiedź</th><th>Dot. AI Act</th><th>Status odpowiedzi</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ministerstwo Cyfryzacji</td>
+          <td>Odpowiedź otrzymana</td>
+          <td>Tak (wdrożenie AI Act)</td>
+          <td><span class="chip chip-proof">PROOF</span> — dowód w evidence-index</td>
+        </tr>
+        <tr>
+          <td>CERT.PL</td>
+          <td>Odpowiedź otrzymana</td>
+          <td>Pośrednio (bezpieczeństwo AI)</td>
+          <td><span class="chip chip-proof">PROOF</span> — dowód w evidence-index</td>
+        </tr>
+        <tr>
+          <td>UODO</td>
+          <td>Brak oddzielnej pozycji w zestawieniu 11</td>
+          <td>Tak (RODO + art. 59 AI Act)</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+        </tr>
+        <tr>
+          <td>Ministerstwo Finansów, MEN, MRiPS, MS, MSWiA, MSpr, MZ, RCL/DPNT</td>
+          <td>Odpowiedzi otrzymane (w grupie 11)</td>
+          <td>Sektory Annex III AI Act</td>
+          <td><span class="chip chip-proof">PROOF</span> — dowód w evidence-index</td>
+        </tr>
+        <tr>
+          <td>Potwierdzenie wdrożenia KONAI / wyznaczenia organu</td>
+          <td>Brak potwierdzenia w korespondencji</td>
+          <td>—</td>
+          <td><span class="chip chip-gap">GAP</span> — nie otrzymano</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="font-size:12px;color:var(--text3)">Pełny indeks dowodów: <a href="/evidence-index">/evidence-index</a>. Liczby: PROOF (audyt programu ENVOIS 3.0, K0NSULT).</p>
+
+    <!-- 9. TRANSPARENTNOŚĆ -->
+    <h2>9. Transparentność i obowiązki informacyjne <span class="section-id">art. 50, 53 AI Act</span></h2>
+    <table>
+      <thead>
+        <tr><th>Wymóg</th><th>Stan faktyczny</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Informowanie użytkowników o interakcji z AI (art. 50 ust. 1)</td>
+          <td>Brak krajowych wytycznych co do formy powiadomienia (banner, komunikat głosowy, stopka e-mail)</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+        </tr>
+        <tr>
+          <td>Oznaczanie treści deepfake (art. 50 ust. 4) — watermark / C2PA</td>
+          <td>Brak krajowych przepisów wykonawczych ani wytycznych dot. technicznego formatu oznaczenia</td>
+          <td><span class="chip chip-gap">GAP</span></td>
+        </tr>
+        <tr>
+          <td>Obowiązki dokumentacyjne modeli GPAI wobec dostawców downstream (art. 53)</td>
+          <td>Brak krajowych wytycznych; koordynacja z EAIB (European AI Office) — do potwierdzenia</td>
+          <td><span class="chip chip-needs">NEEDS_CONFIRMATION</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 10. TABELA ZBIORCZA -->
+    <h2>10. Tabela zbiorcza luk według kategorii</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Kategoria</th>
+          <th>Luki</th>
+          <th style="color:#ff3333">GAP</th>
+          <th style="color:#00e5ff">NEEDS_CONF.</th>
+          <th>Art. AI Act</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1. Organ nadzoru (KONAI)</td><td>2</td><td>0</td><td>2</td><td>art. 70</td></tr>
+        <tr><td>2. Skargi</td><td>2</td><td>1</td><td>1</td><td>art. 85</td></tr>
+        <tr><td>3. Incydenty poważne</td><td>3</td><td>1</td><td>2</td><td>art. 73</td></tr>
+        <tr><td>4. Sandbox regulacyjny</td><td>2</td><td>1</td><td>1</td><td>art. 57</td></tr>
+        <tr><td>5. FAQ / punkt informacyjny</td><td>2</td><td>2</td><td>0</td><td>art. 70 ust. 2 lit. f</td></tr>
+        <tr><td>6. Wzory dokumentów</td><td>3</td><td>1</td><td>2</td><td>art. 11, 13, 47 + Annex IV</td></tr>
+        <tr><td>7. Rejestry systemów AI</td><td>2</td><td>2</td><td>0</td><td>art. 71</td></tr>
+        <tr><td>8. Transparentność</td><td>3</td><td>2</td><td>1</td><td>art. 50, 53</td></tr>
+        <tr style="font-weight:700;background:var(--bg2)">
+          <td>RAZEM</td><td>19</td>
+          <td style="color:#ff3333">10</td>
+          <td style="color:#00e5ff">9</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- FAQ -->
+    <h2>11. FAQ — najczęściej zadawane pytania</h2>
+
+    <div class="faq-item">
+      <div class="q">Czy Polska wdrożyła AI Act?</div>
+      <div class="a">AI Act (rozporządzenie UE 2024/1689) stosuje się bezpośrednio w Polsce jako prawo UE.
+        Jednak krajowa ustawa wykonawcza jest na etapie projektu (projekt RM 31.03.2026).
+        Ustawa ta powoła KONAI i ustanowi krajowe procedury.
+        Na dzień 2026-06-10 Polska nie uchwaliła krajowej ustawy wdrożeniowej.
+        Status: <span class="chip chip-project">PROJEKT</span></div>
+    </div>
+
+    <div class="faq-item">
+      <div class="q">Kto jest organem nadzoru AI w Polsce?</div>
+      <div class="a">Projekt ustawy przewiduje powołanie Krajowego Organu Nadzoru AI (KONAI).
+        Który urząd pełni tę rolę i od kiedy — wymaga potwierdzenia po uchwaleniu ustawy.
+        Status: <span class="chip chip-needs">NEEDS_CONFIRMATION</span></div>
+    </div>
+
+    <div class="faq-item">
+      <div class="q">Gdzie złożyć skargę na naruszenie AI Act w Polsce?</div>
+      <div class="a">Dedykowany formularz / platforma składania skarg AI Act w Polsce
+        nie została opublikowana (stan: 2026-06-10).
+        Projekt ustawy przewiduje przepisy proceduralne — szczegóły wymagają potwierdzenia po uchwaleniu.
+        Status: <span class="chip chip-gap">GAP</span></div>
+    </div>
+
+    <div class="faq-item">
+      <div class="q">Czy istnieje piaskownica regulacyjna AI w Polsce?</div>
+      <div class="a">Polska nie ogłosiła oficjalnej piaskownicy regulacyjnej AI ani naboru uczestników
+        (stan: 2026-06-10). AI Act wymaga ustanowienia piaskownicy do 2 sierpnia 2026.
+        Projekt ustawy przewiduje przepisy dotyczące sandbox — model organizacyjny nie jest publicznie znany.
+        <b>Żadna prywatna inicjatywa nie stanowi oficjalnej piaskownicy regulacyjnej AI Act.</b>
+        Status: <span class="chip chip-gap">GAP</span></div>
+    </div>
+
+    <div class="faq-item">
+      <div class="q">Jak zgłosić poważny incydent AI (termin 72h)?</div>
+      <div class="a">Kanał zgłoszeniowy (e-mail, formularz, system IT) dla zgłoszeń incydentów AI (art. 73)
+        nie został opublikowany przez polskie organy (stan: 2026-06-10).
+        Termin 72h wynika bezpośrednio z rozporządzenia UE 2024/1689 i jest wiążący.
+        Status: <span class="chip chip-gap">GAP</span></div>
+    </div>
+
+    <div class="faq-item">
+      <div class="q">Gdzie zarejestrować system AI wysokiego ryzyka?</div>
+      <div class="a">Rejestracja odbywa się w unijnej bazie danych systemów AI prowadzonej przez KE (art. 71).
+        Polska nie opublikowała krajowych wytycznych dot. procesu rejestracji ani wykazu systemów AI
+        używanych przez organy publiczne. Status: <span class="chip chip-gap">GAP</span></div>
+    </div>
+
+    <div class="faq-item">
+      <div class="q">Czym jest ten dashboard?</div>
+      <div class="a">To nieoficjalny monitoring badawczo-techniczny opracowany przez K0NSULT Sp. z o.o.
+        (KRS 0001239441). Nie jest dashboardem państwowym ani urzędowym.
+        Nie reprezentuje żadnego organu publicznego. Nie stanowi porady prawnej.
+        Źródłem są publicznie dostępne dokumenty. Zasada: claim ≤ proof.
+        Każde twierdzenie opatrzone statusem — jeśli brak dowodu, to GAP lub NEEDS_CONFIRMATION.</div>
+    </div>
+
+    <!-- UWAGI METODOLOGICZNE -->
+    <h2>12. Uwagi metodologiczne i ograniczenia</h2>
+    <div class="principle">
+      <b>1. Dostęp do projektu ustawy:</b> Rejestr opiera się na publicznie dostępnych informacjach.
+      Pełna analiza tekstu projektu ustawy RM z 31.03.2026 może zmienić statusy z NEEDS_CONFIRMATION na GAP lub PARTIAL.
+    </div>
+    <div class="principle">
+      <b>2. Terminy AI Act — bezpośrednie stosowanie:</b> 02.02.2025 — zakazy (art. 5);
+      02.08.2025 — GPAI i EAIB; 02.08.2026 — systemy wysokiego ryzyka Annex III i sandbox.
+      Część przepisów AI Act stosuje się bez konieczności krajowej ustawy wykonawczej.
+    </div>
+    <div class="principle">
+      <b>3. Zakres podmiotowy:</b> Rejestr koncentruje się na lukach krajowych.
+      Nie ocenia działań Komisji Europejskiej ani European AI Office (EAIB).
+    </div>
+    <div class="principle">
+      <b>4. Aktualizacja:</b> Rejestr wymaga aktualizacji po uchwaleniu ustawy krajowej
+      i opublikowaniu aktów wykonawczych. Data dokumentu: 2026-06-10.
+    </div>
+    <div class="principle">
+      <b>5. claim ≤ proof:</b> Wszystkie twierdzenia opatrzone statusem.
+      NEEDS_CONFIRMATION = nie udało się potwierdzić ani zaprzeczyć na podstawie publicznych źródeł.
+      GAP = wymóg unijny obowiązuje, brak krajowego wdrożenia. Nie twierdzimy więcej niż możemy wykazać.
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div class="disclaimer">
+      <b>Zastrzeżenie (disclaimer).</b> Niniejszy dashboard ma charakter wyłącznie
+      informacyjno-badawczy. Nie stanowi:
+      (a) stanowiska organu publicznego,
+      (b) porady prawnej,
+      (c) certyfikacji ani opinii jednostki notyfikowanej,
+      (d) oficjalnego rejestru urzędowego.
+      Opracowanie: K0NSULT Sp. z o.o. (KRS 0001239441, NIP 5253089872).
+      Podstawa: projekt ustawy RM 31.03.2026 (NIE ustawa uchwalona) oraz publicznie dostępne informacje
+      urzędowe. Weryfikuj zawsze aktualne źródła — stan prawny zmienia się.
+    </div>
+
+    <div style="margin:1.5rem 0">
+      <b style="color:var(--text2)">Powiązane zasoby:</b>
+      <ul>
+        <li><a href="/ai-truth/piaskownica">› K0NSULT — stan gotowości do piaskownicy regulacyjnej AI</a></li>
+        <li><a href="/ai-truth/procedury">› Procesy i procedury (claim ≤ proof)</a></li>
+        <li><a href="/evidence-index">› Indeks dowodów (ENVOIS 3.0)</a></li>
+        <li><a href="https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=OJ:L_202401689" target="_blank" rel="noopener">› Rozporządzenie UE 2024/1689 — tekst oficjalny (EUR-Lex)</a></li>
+      </ul>
+    </div>
+
+    <footer>
+      K0NSULT Sp. z o.o. · KRS 0001239441 · NIP 5253089872 &nbsp;|&nbsp;
+      Ref: MC-IMPL F7 MC-7.1 &nbsp;|&nbsp;
+      Źródło: AI_ACT_IMPLEMENTATION_GAPS_PL.md v1.0 + projekt ustawy RM 31.03.2026 &nbsp;|&nbsp;
+      <span class="ver">ENV3 · v1.0 · 2026-06-10 · status: NIEOFICJALNY monitoring badawczo-techniczny</span>
+    </footer>
+  </div>
+</body>
+</html>
