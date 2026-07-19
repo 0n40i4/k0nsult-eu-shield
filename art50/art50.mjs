@@ -5,7 +5,10 @@
 // Doctrine (non-negotiable, mirrored from k0nsult-ai-truth-core):
 //   - claim <= proof        : every record is a verifiable sha256 over content.
 //   - agents-not-people     : a record MUST NEVER carry a natural person's name/PII.
-//                             any name/person/email/pesel-shaped field => validation FAILS.
+//                             a closed record schema (only structured keys allowed) + a scan of
+//                             VALUES for email/PESEL/phone shapes => such fields FAIL. NOTE: an
+//                             arbitrary personal *name* in free text is not shape-detectable; the
+//                             closed schema (no free-text author/name key) is what excludes it.
 //   - soulbound, NOT crypto : append-only hash-chained registry. No consensus, no token.
 //   - No Password Custody   : this tool NEVER generates/holds a private key. It does NOT sign.
 //                             records ship signature:null = DRAFT; signing is out of band (operator).

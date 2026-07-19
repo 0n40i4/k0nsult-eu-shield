@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:40ea43cb-683f-489c-ab78-6482ee439e44",
+  "serialNumber": "urn:uuid:33db77b7-7389-475b-a64a-ba33e4b68e5f",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-19T20:03:35.054Z",
+    "timestamp": "2026-07-19T20:26:16.922Z",
     "tools": [
       {
         "vendor": "K0NSULT",
@@ -15,8 +15,8 @@
     ],
     "component": {
       "type": "application",
-      "bom-ref": "k0nsult-opensource-surface",
-      "name": "K0NSULT open-source surface (ai-truth / uni0nai / ipIII)",
+      "bom-ref": "k0nsult-eu-shield",
+      "name": "k0nsult-eu-shield",
       "version": "1.0.0",
       "licenses": [
         {
@@ -28,8 +28,8 @@
     },
     "properties": [
       {
-        "name": "k0nsult:root",
-        "value": "C:/Users/USER/Desktop/K0NSULT-OSS/k0nsult-eu-shield"
+        "name": "k0nsult:repo",
+        "value": "k0nsult-eu-shield"
       },
       {
         "name": "k0nsult:scope",
@@ -84,7 +84,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c2ea3bb5dcb3c9bbfc0d86f746fbd4778dc015320ab130423bcf92dbe317477b"
+          "content": "e96fcd02c7c362e23be12517f08d30e0be2667e5416d1585e59dd3b72fb5b5ca"
         }
       ],
       "properties": [
@@ -94,7 +94,7 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "23872"
+          "value": "24169"
         },
         {
           "name": "k0nsult:surface",
