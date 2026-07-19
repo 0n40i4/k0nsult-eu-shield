@@ -319,7 +319,7 @@ function runSelftest() {
   const piiCases = [
     { field: 'name', value: 'Jan Kowalski' },
     { field: 'email', value: 'jan@example.com' },
-    { field: 'pesel', value: '00000000000' },
+    { field: 'pesel', value: 'TEST-SYNTETYK-NIE-PESEL' },
     { field: 'person', value: { name: 'nested' } },
     { field: 'author', value: 'A. Nony' },
   ];
