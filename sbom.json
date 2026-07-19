@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:416ea8e3-c401-47cf-b1f8-855afebd824f",
+  "serialNumber": "urn:uuid:ea462d57-21f7-4115-9b4f-71f679f4169d",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-19T09:08:47.715Z",
+    "timestamp": "2026-07-19T09:37:30.733Z",
     "tools": [
       {
         "vendor": "K0NSULT",
@@ -34,11 +34,39 @@
       },
       {
         "name": "k0nsult:stats",
-        "value": "{\"total\":19,\"files_html\":7,\"data_json\":0,\"code_files\":0,\"other_files\":12,\"node_libraries\":0}"
+        "value": "{\"total\":21,\"files_html\":7,\"data_json\":0,\"code_files\":2,\"other_files\":12,\"node_libraries\":0}"
       }
     ]
   },
   "components": [
+    {
+      "type": "file",
+      "bom-ref": "surface:art50/art50.mjs",
+      "name": "art50.mjs",
+      "group": "code",
+      "version": "1.0.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f17a352285b39572674579f7d5d8ca45c9bac38b2d4428db4a66a3c1cec04046"
+        }
+      ],
+      "properties": [
+        {
+          "name": "k0nsult:path",
+          "value": "art50/art50.mjs"
+        },
+        {
+          "name": "k0nsult:bytes",
+          "value": "18723"
+        },
+        {
+          "name": "k0nsult:surface",
+          "value": "open-source"
+        }
+      ]
+    },
     {
       "type": "file",
       "bom-ref": "surface:art50/SPEC-art50-toolkit.md",
@@ -172,6 +200,34 @@
         {
           "name": "k0nsult:bytes",
           "value": "5248"
+        },
+        {
+          "name": "k0nsult:surface",
+          "value": "open-source"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "surface:gen-publiccode.mjs",
+      "name": "gen-publiccode.mjs",
+      "group": "code",
+      "version": "1.0.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c56246c2f4423acaba7dd607fdeb1013a388d34193f8c58abd0235ba0c1dbd12"
+        }
+      ],
+      "properties": [
+        {
+          "name": "k0nsult:path",
+          "value": "gen-publiccode.mjs"
+        },
+        {
+          "name": "k0nsult:bytes",
+          "value": "32370"
         },
         {
           "name": "k0nsult:surface",

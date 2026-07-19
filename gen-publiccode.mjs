@@ -1,0 +1,720 @@
+#!/usr/bin/env node
+// gen-publiccode.mjs — publiccode.yml + index.json generator (reference implementation)
+// Repo: k0nsult-eu-shield · License: Apache-2.0
+// Implements: osor/PUBLICCODE-GENERATOR-SPEC.md  (publiccode.yml v0.4 + x-k0nsult namespace)
+//
+// Doctrine (non-negotiable, mirrored from the SPEC invariants §8):
+//   - claim <= proof        : evidence_class=DOWOD REQUIRES manifest.hash AND sbom.hash. Else GAP.
+//   - agents-not-people     : no output field may carry a natural person's name/PII.
+//                             maintainer is a role/handle. PII in output => FAIL (exit 3).
+//   - hidden engine         : ZERO k0nsult.cloud engine code/paths in output. Leak => FAIL (exit 3).
+//   - chain = trust layer   : provenance_chain is a signed hash chain, NOT a blockchain/token.
+//   - soulbound, NOT crypto : reputation (if present) is non-transferable, non-market.
+//   - No Password Custody   : this tool NEVER generates/holds/logs a secret and NEVER signs.
+//                             provenance chain links ship prev:null / unsigned; signing is out of band.
+//
+// Read-only wrt the input repo. Offline, deterministic, zero network.
+// Dependencies: Node >=18 built-ins ONLY (fs, crypto, path). ZERO npm deps.
+//
+// Usage:
+//   node gen-publiccode.mjs --root <repoDir> [--out publiccode.yml] [--index index.json]
+//                           [--repo <name>] [--url <https url>] [--stdout]
+//   node gen-publiccode.mjs --selftest     built-in fixture (positive + NEGATIVE), exit 0/1
+//   node gen-publiccode.mjs --help
+
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+// ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
+
+const SPEC_REF = 'osor/PUBLICCODE-GENERATOR-SPEC.md';
+const GENERATOR_VERSION = '0.1.0';
+const OWNER = '0n40i4';
+const GITHUB_BASE = `https://github.com/${OWNER}`;
+const HASH_RE = /^sha256:[0-9a-f]{64}$/;
+const EVIDENCE_CLASSES = Object.freeze(['DOWOD', 'GAP', 'NARRACJA']);
+
+// agents-not-people: presence of any of these keys anywhere in the OUTPUT is a
+// hard failure. We exclude identity by construction, we do not scrub free text.
+const FORBIDDEN_PII_KEYS = Object.freeze([
+  'person', 'persons', 'people', 'author', 'author_name', 'authorname',
+  'email', 'e-mail', 'mail', 'pesel', 'ssn', 'phone', 'firstname',
+  'first_name', 'lastname', 'last_name', 'surname', 'fullname', 'full_name',
+  'givenname', 'given_name', 'birthdate', 'birth_date', 'dob',
+]);
+
+// PII shaped values in any output string => FAIL (agents-not-people).
+const EMAIL_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
+// 11-digit national id as a STANDALONE token (not embedded in a hex hash/alnum).
+const PESEL_RE = /(?<![0-9a-zA-Z])\d{11}(?![0-9a-zA-Z])/;
+// Engine leak (hidden engine): the private domain WITH a path/route or a
+// federation endpoint path. A bare mention ("the k0nsult.cloud engine") is fine;
+// a URL/path into it is not.
+const ENGINE_LEAK_RE = /k0nsult\.cloud\/\S/i;
+
+// ---------------------------------------------------------------------------
+// Errors — typed so callers/self-test can assert exactly why we failed.
+// ---------------------------------------------------------------------------
+
+export class ValidationError extends Error {
+  constructor(message) { super(message); this.name = 'ValidationError'; }
+}
+export class DoctrineError extends Error { // V3/V4 — PII / engine leak
+  constructor(message) { super(message); this.name = 'DoctrineError'; }
+}
+export class InputError extends Error {   // missing required input
+  constructor(message) { super(message); this.name = 'InputError'; }
+}
+
+// ---------------------------------------------------------------------------
+// Hashing (§5)
+// ---------------------------------------------------------------------------
+
+function sha256Hex(buf) { return createHash('sha256').update(buf).digest('hex'); }
+
+// Recursive lexicographic key-sort → canonical JSON (no insignificant whitespace).
+// Profile stand-in for RFC 8785 JCS (spec §5 step 3).
+function canonicalJson(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
+  const keys = Object.keys(value).sort();
+  return '{' + keys.map((k) => JSON.stringify(k) + ':' + canonicalJson(value[k])).join(',') + '}';
+}
+
+// Manifest hash: canonicalize the parsed manifest, then sha256 (§5 steps 2–5).
+export function manifestHash(parsedManifest) {
+  return 'sha256:' + sha256Hex(Buffer.from(canonicalJson(parsedManifest), 'utf8'));
+}
+
+// SBOM hash: raw bytes, NO canonicalization — its byte integrity is the claim (§5).
+export function rawBytesHash(buf) {
+  return 'sha256:' + sha256Hex(Buffer.isBuffer(buf) ? buf : Buffer.from(buf, 'utf8'));
+}
+
+// ---------------------------------------------------------------------------
+// Input reading (read-only)
+// ---------------------------------------------------------------------------
+
+function readIfExists(p) {
+  try { return fs.readFileSync(p); } catch { return null; }
+}
+
+function detectSpdx(licenseText) {
+  if (!licenseText) return null;
+  const t = licenseText.toString('utf8');
+  if (/Apache License/.test(t) && /Version 2\.0/.test(t)) return 'Apache-2.0';
+  if (/\bMIT License\b/.test(t)) return 'MIT';
+  if (/GNU (?:GENERAL|AFFERO GENERAL) PUBLIC LICENSE/i.test(t)) return null; // out of scope here
+  return null; // unrecognised → cannot claim DOWOD on license
+}
+
+function detectSbomFormat(sbom) {
+  if (!sbom || typeof sbom !== 'object') return null;
+  if (sbom.bomFormat === 'CycloneDX' && String(sbom.specVersion) === '1.5') return 'CycloneDX-1.5';
+  if (typeof sbom.spdxVersion === 'string' && /2\.3$/.test(sbom.spdxVersion)) return 'SPDX-2.3';
+  return null;
+}
+
+function extractDescription(readmeBuf, repo) {
+  let short = '';
+  if (readmeBuf) {
+    const lines = readmeBuf.toString('utf8').split(/\r?\n/);
+    const para = [];
+    for (const raw of lines) {
+      const t = raw.trim();
+      const skip = !t || t.startsWith('#') || t.startsWith('>') || t.startsWith('|') || t.startsWith('```');
+      if (para.length === 0) { if (skip) continue; para.push(t); }
+      else { if (skip) break; para.push(t); } // stop at first blank/structural line after the paragraph
+    }
+    short = para.join(' ')
+      .replace(/\*\*/g, '').replace(/[*_`]/g, '')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // markdown link → text
+      .replace(/\s+/g, ' ').trim();
+  }
+  if (!short) short = `${repo} — K0NSULT open commons transparency surface.`;
+  if (short.length > 240) {
+    const cut = short.slice(0, 240);
+    const dot = cut.lastIndexOf('. ');
+    short = (dot > 60 ? cut.slice(0, dot + 1) : cut.trimEnd()) + (dot > 60 ? '' : '…');
+  }
+  return short;
+}
+
+// Read the public metadata of a repo directory (§3). NEVER guesses.
+export function readRepo(root) {
+  if (!root || !fs.existsSync(root) || !fs.statSync(root).isDirectory()) {
+    throw new InputError(`--root must be an existing directory (got: ${root})`);
+  }
+  const licenseBuf = readIfExists(path.join(root, 'LICENSE'));
+  const noticeBuf = readIfExists(path.join(root, 'NOTICE'));
+  const readmeBuf = readIfExists(path.join(root, 'README.md')) || readIfExists(path.join(root, 'README'));
+  const sbomBuf = readIfExists(path.join(root, 'sbom.json'));
+
+  let sbom = null;
+  if (sbomBuf) {
+    try { sbom = JSON.parse(sbomBuf.toString('utf8')); }
+    catch (e) { throw new InputError(`sbom.json is not valid JSON: ${e.message}`); }
+  }
+
+  return {
+    license: detectSpdx(licenseBuf),
+    hasNotice: noticeBuf !== null,
+    description: extractDescription(readmeBuf, path.basename(path.resolve(root))),
+    sbomBuf,
+    sbom,
+    sbomFormat: detectSbomFormat(sbom),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Evidence-class inference (§6). First match wins. NEVER upgrades without proof.
+// ---------------------------------------------------------------------------
+
+function inferEvidence({ mHash, sHash, license, hasReadme }) {
+  if (mHash && sHash && license) {
+    return { evidence_class: 'DOWOD', evidence_reason: 'manifest hash + SBOM + license verified' };
+  }
+  if (!sHash || !mHash) {
+    const missing = [];
+    if (!mHash) missing.push('manifest hash');
+    if (!sHash) missing.push('SBOM');
+    if (!license) missing.push('recognised SPDX license');
+    return { evidence_class: 'GAP', evidence_reason: `missing: ${missing.join(', ')} — ROADMAP` };
+  }
+  return {
+    evidence_class: hasReadme ? 'NARRACJA' : 'GAP',
+    evidence_reason: 'description only, no verifiable license artifact',
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Generation
+// ---------------------------------------------------------------------------
+
+const DOCTRINE = Object.freeze({
+  hidden_engine: true,
+  agents_not_people: true,
+  chain_is_trust_layer: true,
+  password_custody: 'none',
+});
+
+/**
+ * generate(inputs, opts) => { publiccode, entry }
+ *  - inputs: result of readRepo() (or an equivalent object, for tests)
+ *  - opts.repo (required), opts.url?, opts.releaseDate?, opts.version?
+ */
+export function generate(inputs, opts = {}) {
+  const repo = opts.repo;
+  if (typeof repo !== 'string' || repo.length === 0) {
+    throw new InputError('opts.repo (repository name) is required');
+  }
+  const url = opts.url || `${GITHUB_BASE}/${repo}`;
+
+  const mHash = inputs.sbom ? manifestHash(inputs.sbom) : null;
+  const sHash = inputs.sbomBuf ? rawBytesHash(inputs.sbomBuf) : null;
+  const license = inputs.license || null;
+  const sbomFormat = inputs.sbomFormat || null;
+
+  // A DOWOD claim needs BOTH hashes AND a recognised license AND a known SBOM
+  // format. If format is unknown we cannot honestly say CycloneDX/SPDX → degrade.
+  const provable = Boolean(mHash && sHash && license && sbomFormat);
+  const ev = provable
+    ? { evidence_class: 'DOWOD', evidence_reason: `manifest hash + ${sbomFormat} SBOM + ${license} verified` }
+    : inferEvidence({ mHash: mHash && sbomFormat ? mHash : null, sHash: sHash && sbomFormat ? sHash : null, license, hasReadme: true });
+
+  const releaseDate =
+    opts.releaseDate ||
+    (inputs.sbom && inputs.sbom.metadata && typeof inputs.sbom.metadata.timestamp === 'string'
+      ? inputs.sbom.metadata.timestamp.slice(0, 10)
+      : '1970-01-01');
+  const recordedAt =
+    (inputs.sbom && inputs.sbom.metadata && typeof inputs.sbom.metadata.timestamp === 'string'
+      ? inputs.sbom.metadata.timestamp
+      : `${releaseDate}T00:00:00Z`);
+  const version =
+    opts.version ||
+    (inputs.sbom && inputs.sbom.metadata && inputs.sbom.metadata.component &&
+      typeof inputs.sbom.metadata.component.version === 'string'
+      ? inputs.sbom.metadata.component.version
+      : '0.0.0');
+
+  const sbomUrl = sbomFormat ? `${url}/blob/main/sbom.json` : undefined;
+
+  // --- publiccode.yml model (v0.4 core + x-k0nsult extension) ----------------
+  const publiccode = {
+    publiccodeYmlVersion: '0.4',
+    name: repo,
+    url,
+    releaseDate,
+    softwareVersion: version,
+    developmentStatus: 'development',
+    softwareType: 'standalone/other',
+    categories: ['compliance-management', 'it-security'],
+    platforms: ['web'],
+    legal: {
+      license: license || 'NOASSERTION',
+      mainCopyrightOwner: 'K0NSULT open commons',
+    },
+    maintenance: {
+      type: 'community',
+      // agents-not-people: a role/handle, never a natural person.
+      contacts: [{ name: 'maintainer-handle' }],
+    },
+    localisation: {
+      localisationReady: true,
+      availableLanguages: ['pl', 'en'],
+    },
+    description: {
+      en: { shortDescription: inputs.description },
+    },
+    'x-k0nsult': {
+      doctrine: { ...DOCTRINE },
+      evidence_class: ev.evidence_class,
+      evidence_reason: ev.evidence_reason,
+      manifest: {
+        path: 'sbom.json',
+        hash: mHash || 'ABSENT',
+        hash_alg: 'sha256',
+      },
+      sbom: sbomFormat
+        ? { format: sbomFormat, path: 'sbom.json', url: sbomUrl, hash: sHash }
+        : { present: false },
+      provenance_chain: [
+        { manifest_hash: mHash || 'ABSENT', recorded_at: recordedAt, prev: null },
+      ],
+    },
+  };
+
+  // --- index.json entry (aggregated, §4.2 schema) ----------------------------
+  const entry = {
+    name: repo,
+    url,
+    publiccodeUrl: `${url}/blob/main/publiccode.yml`,
+    evidenceClass: ev.evidence_class,
+    evidenceReason: ev.evidence_reason,
+    manifestHash: mHash || undefined,
+    sbom: sbomFormat
+      ? { present: true, format: sbomFormat, url: sbomUrl, hash: sHash }
+      : { present: false },
+    doctrine: {
+      hiddenEngine: true,
+      agentsNotPeople: true,
+      chainIsTrustLayer: true,
+      passwordCustody: 'none',
+    },
+  };
+
+  validatePubliccode(publiccode);
+  validateEntry(entry);
+  assertNoDoctrineLeak(publiccode);
+  assertNoDoctrineLeak(entry);
+
+  return { publiccode, entry };
+}
+
+// ---------------------------------------------------------------------------
+// Validation (§7). Violations throw → non-zero exit.
+// ---------------------------------------------------------------------------
+
+// V4 (agents-not-people) + V3 (hidden engine): walk the whole structure.
+export function assertNoDoctrineLeak(node, prefix = '') {
+  const forbidden = new Set(FORBIDDEN_PII_KEYS.map((k) => k.toLowerCase()));
+  const walk = (n, p) => {
+    if (n === null || n === undefined || typeof n === 'number' || typeof n === 'boolean') return;
+    if (typeof n === 'string') {
+      if (EMAIL_RE.test(n)) throw new DoctrineError(`PII (email) in output at "${p}" (agents-not-people)`);
+      if (PESEL_RE.test(n)) throw new DoctrineError(`PII (11-digit id) in output at "${p}" (agents-not-people)`);
+      if (ENGINE_LEAK_RE.test(n)) throw new DoctrineError(`hidden-engine leak at "${p}" (engine path/url)`);
+      return;
+    }
+    if (Array.isArray(n)) { n.forEach((v, i) => walk(v, `${p}[${i}]`)); return; }
+    for (const [k, v] of Object.entries(n)) {
+      if (forbidden.has(k.toLowerCase())) {
+        throw new DoctrineError(`forbidden PII key "${p}${k}" in output (agents-not-people)`);
+      }
+      walk(v, `${p}${k}.`);
+    }
+  };
+  walk(node, prefix);
+}
+
+// V1 + V5: publiccode-level checks.
+export function validatePubliccode(pc) {
+  if (pc.publiccodeYmlVersion !== '0.4') throw new ValidationError('publiccodeYmlVersion must be "0.4"');
+  if (typeof pc.name !== 'string' || !pc.name) throw new ValidationError('name required');
+  if (typeof pc.url !== 'string' || !/^https:\/\//.test(pc.url)) throw new ValidationError('url must be https');
+  if (!pc.legal || typeof pc.legal.license !== 'string' || !pc.legal.license) {
+    throw new ValidationError('legal.license required');
+  }
+  if (!pc.description || !pc.description.en || typeof pc.description.en.shortDescription !== 'string') {
+    throw new ValidationError('description.en.shortDescription required');
+  }
+  const x = pc['x-k0nsult'];
+  if (!x || !EVIDENCE_CLASSES.includes(x.evidence_class)) {
+    throw new ValidationError('x-k0nsult.evidence_class must be DOWOD|GAP|NARRACJA');
+  }
+  // V5 hash format (only when a real hash is claimed, not the ABSENT sentinel).
+  if (x.manifest && x.manifest.hash && x.manifest.hash !== 'ABSENT' && !HASH_RE.test(x.manifest.hash)) {
+    throw new ValidationError(`manifest.hash bad format: ${x.manifest.hash}`);
+  }
+  if (x.sbom && x.sbom.hash && !HASH_RE.test(x.sbom.hash)) {
+    throw new ValidationError(`sbom.hash bad format: ${x.sbom.hash}`);
+  }
+  // V1 claim <= proof.
+  if (x.evidence_class === 'DOWOD') {
+    if (!x.manifest || !HASH_RE.test(x.manifest.hash || '')) {
+      throw new ValidationError('DOWOD requires a valid manifest.hash (claim <= proof)');
+    }
+    if (!x.sbom || x.sbom.present === false || !HASH_RE.test(x.sbom.hash || '')) {
+      throw new ValidationError('DOWOD requires a valid sbom.hash (claim <= proof)');
+    }
+  }
+  return true;
+}
+
+// V1 + V2 + V5: index-entry checks (mirrors the SPEC §4.2 schema constraints).
+export function validateEntry(e) {
+  for (const k of ['name', 'url', 'publiccodeUrl', 'evidenceClass', 'sbom']) {
+    if (!(k in e)) throw new ValidationError(`index entry missing "${k}"`);
+  }
+  if (!EVIDENCE_CLASSES.includes(e.evidenceClass)) {
+    throw new ValidationError(`evidenceClass must be DOWOD|GAP|NARRACJA (got ${e.evidenceClass})`);
+  }
+  if (!/^https:\/\//.test(e.url)) throw new ValidationError('entry.url must be https');
+  if (e.manifestHash !== undefined && !HASH_RE.test(e.manifestHash)) {
+    throw new ValidationError(`entry.manifestHash bad format: ${e.manifestHash}`);
+  }
+  if (typeof e.sbom.present !== 'boolean') throw new ValidationError('entry.sbom.present must be boolean');
+  if (e.sbom.present && e.sbom.hash !== undefined && !HASH_RE.test(e.sbom.hash)) {
+    throw new ValidationError(`entry.sbom.hash bad format: ${e.sbom.hash}`);
+  }
+  // V1 claim <= proof at index level.
+  if (e.evidenceClass === 'DOWOD') {
+    if (!HASH_RE.test(e.manifestHash || '')) throw new ValidationError('DOWOD entry requires manifestHash');
+    if (e.sbom.present !== true || !HASH_RE.test(e.sbom.hash || '')) {
+      throw new ValidationError('DOWOD entry requires sbom.present=true and sbom.hash');
+    }
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Serialisation
+// ---------------------------------------------------------------------------
+
+function yamlScalar(v) {
+  if (v === null) return 'null';
+  if (typeof v === 'boolean') return v ? 'true' : 'false';
+  if (typeof v === 'number') return String(v);
+  return "'" + String(v).replace(/'/g, "''") + "'"; // single-quoted: always valid YAML
+}
+
+function yamlLines(obj, indent) {
+  const pad = '  '.repeat(indent);
+  const out = [];
+  for (const [k, v] of Object.entries(obj)) {
+    if (v === undefined) continue;
+    if (v === null || typeof v !== 'object') {
+      out.push(`${pad}${k}: ${yamlScalar(v)}`);
+    } else if (Array.isArray(v)) {
+      if (v.length === 0) { out.push(`${pad}${k}: []`); continue; }
+      out.push(`${pad}${k}:`);
+      for (const item of v) {
+        if (item === null || typeof item !== 'object') {
+          out.push(`${pad}  - ${yamlScalar(item)}`);
+        } else {
+          const sub = yamlLines(item, indent + 2);
+          out.push(`${pad}  - ${sub[0].slice((indent + 2) * 2)}`);
+          for (let i = 1; i < sub.length; i++) out.push(sub[i]);
+        }
+      }
+    } else {
+      out.push(`${pad}${k}:`);
+      out.push(...yamlLines(v, indent + 1));
+    }
+  }
+  return out;
+}
+
+export function toYaml(obj) {
+  const header =
+    '# publiccode.yml — generated by gen-publiccode.mjs (' + SPEC_REF + ')\n' +
+    '# Doctrine: hidden engine · agents-not-people · claim<=proof · No Password Custody.\n';
+  return header + yamlLines(obj, 0).join('\n') + '\n';
+}
+
+// Build (or merge into) the aggregated index.json wrapper.
+export function buildIndex(entries, generatedAt) {
+  return {
+    indexVersion: '1.0',
+    generatedAt: generatedAt || new Date().toISOString(),
+    generator: { name: 'publiccode-generator', version: GENERATOR_VERSION, specRef: SPEC_REF },
+    repos: entries,
+  };
+}
+
+function mergeIndex(indexPath, entry, generatedAt) {
+  let existing = null;
+  const buf = readIfExists(indexPath);
+  if (buf) { try { existing = JSON.parse(buf.toString('utf8')); } catch { existing = null; } }
+  const repos = existing && Array.isArray(existing.repos) ? existing.repos : [];
+  const idx = repos.findIndex((r) => r && r.name === entry.name);
+  if (idx >= 0) repos[idx] = entry; else repos.push(entry); // replace-by-name (append-only family)
+  return buildIndex(repos, generatedAt);
+}
+
+// ---------------------------------------------------------------------------
+// Self-test — the proof of function. Built-in fixtures, zero external files.
+// ---------------------------------------------------------------------------
+
+// Minimal but real Apache-2.0 header (enough for detectSpdx).
+const FIXTURE_LICENSE =
+  '                                 Apache License\n' +
+  '                           Version 2.0, January 2004\n' +
+  '                        http://www.apache.org/licenses/\n';
+
+function fixtureSbom() {
+  return {
+    bomFormat: 'CycloneDX',
+    specVersion: '1.5',
+    version: 1,
+    metadata: {
+      timestamp: '2026-07-19T09:00:00.000Z',
+      component: { type: 'application', name: 'fixture-repo', version: '0.1.0' },
+    },
+    components: [{ type: 'file', name: 'README.md', hashes: [{ alg: 'SHA-256', content: 'a'.repeat(64) }] }],
+  };
+}
+
+function makeTmpDir() {
+  const base = process.env.TMPDIR || process.env.TEMP || process.env.TMP || '.';
+  return fs.mkdtempSync(path.join(base, 'genpc-selftest-'));
+}
+
+function runSelftest() {
+  const results = [];
+  const ok = (name) => results.push({ name, pass: true });
+  const fail = (name, detail) => results.push({ name, pass: false, detail });
+  const dirs = [];
+
+  try {
+    // --- POSITIVE 1: full fixture (LICENSE+sbom+README) => DOWOD, all fields --
+    try {
+      const dir = makeTmpDir(); dirs.push(dir);
+      fs.writeFileSync(path.join(dir, 'LICENSE'), FIXTURE_LICENSE);
+      fs.writeFileSync(path.join(dir, 'sbom.json'), JSON.stringify(fixtureSbom(), null, 2));
+      fs.writeFileSync(path.join(dir, 'README.md'),
+        '# fixture-repo\n\nEvidence-first EU transparency surface for the shield.\n');
+
+      const inputs = readRepo(dir);
+      const { publiccode, entry } = generate(inputs, { repo: 'k0nsult-eu-shield' });
+
+      // required publiccode fields
+      if (publiccode.publiccodeYmlVersion !== '0.4') throw new Error('bad version');
+      if (publiccode.name !== 'k0nsult-eu-shield') throw new Error('bad name');
+      if (publiccode.url !== 'https://github.com/0n40i4/k0nsult-eu-shield') throw new Error('bad url');
+      if (publiccode.legal.license !== 'Apache-2.0') throw new Error('license not Apache-2.0');
+      if (!publiccode.description.en.shortDescription) throw new Error('missing description');
+      const x = publiccode['x-k0nsult'];
+      if (x.evidence_class !== 'DOWOD') throw new Error(`expected DOWOD, got ${x.evidence_class}`);
+      if (!HASH_RE.test(x.manifest.hash)) throw new Error('bad manifest hash');
+      if (!HASH_RE.test(x.sbom.hash)) throw new Error('bad sbom hash');
+      if (!x.sbom.url || !/sbom\.json$/.test(x.sbom.url)) throw new Error('missing sbom-link');
+      if (x.doctrine.password_custody !== 'none') throw new Error('doctrine password_custody');
+      if (x.provenance_chain[0].prev !== null) throw new Error('genesis prev must be null');
+      // required index entry fields
+      if (entry.evidenceClass !== 'DOWOD') throw new Error('entry not DOWOD');
+      if (!HASH_RE.test(entry.manifestHash)) throw new Error('entry manifestHash');
+      if (entry.sbom.present !== true || !HASH_RE.test(entry.sbom.hash)) throw new Error('entry sbom');
+      // YAML round-trips to a non-empty string, no engine leak
+      const yml = toYaml(publiccode);
+      if (!/publiccodeYmlVersion: '0\.4'/.test(yml)) throw new Error('yaml malformed');
+      ok('positive: full fixture => DOWOD with all required fields');
+    } catch (e) { fail('positive: full fixture => DOWOD with all required fields', e.message); }
+
+    // --- POSITIVE 2: deterministic manifest hash (order-independent) ----------
+    try {
+      const h1 = manifestHash({ b: 1, a: [3, { y: 2, x: 1 }] });
+      const h2 = manifestHash({ a: [3, { x: 1, y: 2 }], b: 1 });
+      if (h1 !== h2) throw new Error('manifest hash not order-independent');
+      if (!HASH_RE.test(h1)) throw new Error('bad hash format');
+      ok('positive: manifest hash is deterministic & canonical');
+    } catch (e) { fail('positive: manifest hash is deterministic & canonical', e.message); }
+
+    // --- NEGATIVE 1: no sbom.json => GAP, sbom.present=false, NOT DOWOD -------
+    try {
+      const dir = makeTmpDir(); dirs.push(dir);
+      fs.writeFileSync(path.join(dir, 'LICENSE'), FIXTURE_LICENSE);
+      fs.writeFileSync(path.join(dir, 'README.md'), '# r\n\nNo SBOM here yet.\n');
+      const inputs = readRepo(dir);
+      const { publiccode, entry } = generate(inputs, { repo: 'no-sbom-repo' });
+      if (publiccode['x-k0nsult'].evidence_class === 'DOWOD') throw new Error('must not claim DOWOD without SBOM');
+      if (entry.evidenceClass !== 'GAP') throw new Error(`expected GAP, got ${entry.evidenceClass}`);
+      if (entry.sbom.present !== false) throw new Error('sbom.present must be false');
+      ok('negative: missing SBOM => GAP (claim <= proof, no false DOWOD)');
+    } catch (e) { fail('negative: missing SBOM => GAP (claim <= proof, no false DOWOD)', e.message); }
+
+    // --- NEGATIVE 2: unrecognised LICENSE + sbom => not DOWOD ------------------
+    try {
+      const dir = makeTmpDir(); dirs.push(dir);
+      fs.writeFileSync(path.join(dir, 'LICENSE'), 'All rights reserved. Proprietary.\n');
+      fs.writeFileSync(path.join(dir, 'sbom.json'), JSON.stringify(fixtureSbom()));
+      const inputs = readRepo(dir);
+      const { publiccode } = generate(inputs, { repo: 'proprietary-repo' });
+      if (publiccode['x-k0nsult'].evidence_class === 'DOWOD') {
+        throw new Error('DOWOD claimed without a recognised SPDX license');
+      }
+      ok('negative: unrecognised license => not DOWOD');
+    } catch (e) { fail('negative: unrecognised license => not DOWOD', e.message); }
+
+    // --- NEGATIVE 3: forge DOWOD without sbom hash => validator FAILS (V1) -----
+    try {
+      const forged = {
+        publiccodeYmlVersion: '0.4', name: 'x', url: 'https://github.com/0n40i4/x',
+        legal: { license: 'Apache-2.0' },
+        description: { en: { shortDescription: 'x' } },
+        'x-k0nsult': {
+          evidence_class: 'DOWOD',
+          manifest: { hash: 'sha256:' + 'a'.repeat(64) },
+          sbom: { present: false },
+        },
+      };
+      let threw = false;
+      try { validatePubliccode(forged); } catch (e) { threw = e instanceof ValidationError; }
+      if (!threw) throw new Error('forged DOWOD without sbom hash was NOT rejected');
+      ok('negative: DOWOD without sbom.hash => FAIL (V1 claim <= proof)');
+    } catch (e) { fail('negative: DOWOD without sbom.hash => FAIL (V1 claim <= proof)', e.message); }
+
+    // --- NEGATIVE 4: PII in output => DoctrineError (V4 agents-not-people) -----
+    for (const [label, poison] of [
+      ['email value', { legal: { mainCopyrightOwner: 'contact jan@example.com' } }],
+      ['pesel value', { note: 'id 00000000000 leaked' }],
+      ['person key', { maintenance: { contacts: [{ email: 'x@y.z' }] } }],
+    ]) {
+      try {
+        let threw = false;
+        try { assertNoDoctrineLeak(poison); } catch (e) { threw = e instanceof DoctrineError; }
+        if (!threw) throw new Error(`PII (${label}) was NOT rejected`);
+        ok(`negative: PII in output (${label}) => FAIL (agents-not-people)`);
+      } catch (e) { fail(`negative: PII in output (${label}) => FAIL (agents-not-people)`, e.message); }
+    }
+
+    // --- NEGATIVE 5: hidden-engine leak => DoctrineError (V3) ------------------
+    try {
+      const leak = { description: { en: { shortDescription: 'see https://k0nsult.cloud/api/send' } } };
+      let threw = false;
+      try { assertNoDoctrineLeak(leak); } catch (e) { threw = e instanceof DoctrineError; }
+      if (!threw) throw new Error('engine path leak was NOT rejected');
+      // and a BARE domain mention must NOT trip the guard (no false positive)
+      assertNoDoctrineLeak({ txt: 'the k0nsult.cloud engine is not included' });
+      ok('negative: engine path/url leak => FAIL, bare mention OK (V3 hidden engine)');
+    } catch (e) { fail('negative: engine path/url leak => FAIL, bare mention OK (V3 hidden engine)', e.message); }
+
+    // --- NEGATIVE 6: bad hash format => validator FAILS (V5) -------------------
+    try {
+      const bad = {
+        name: 'x', url: 'https://github.com/0n40i4/x', publiccodeUrl: 'https://github.com/0n40i4/x/y',
+        evidenceClass: 'GAP', manifestHash: 'sha256:NOTHEX', sbom: { present: false },
+      };
+      let threw = false;
+      try { validateEntry(bad); } catch (e) { threw = e instanceof ValidationError; }
+      if (!threw) throw new Error('bad hash format was NOT rejected');
+      ok('negative: malformed hash => FAIL (V5 hash format)');
+    } catch (e) { fail('negative: malformed hash => FAIL (V5 hash format)', e.message); }
+
+    // --- NEGATIVE 7: missing --root / repo => InputError ----------------------
+    try {
+      let threw = false;
+      try { readRepo(path.join(makeTmpDir(), 'does-not-exist')); }
+      catch (e) { threw = e instanceof InputError; }
+      if (!threw) throw new Error('missing dir was NOT rejected');
+      let threw2 = false;
+      try { generate({ sbom: null, sbomBuf: null, description: 'd' }, {}); }
+      catch (e) { threw2 = e instanceof InputError; }
+      if (!threw2) throw new Error('missing repo name was NOT rejected');
+      ok('negative: missing root/repo => InputError');
+    } catch (e) { fail('negative: missing root/repo => InputError', e.message); }
+  } finally {
+    for (const d of dirs) { try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* ignore */ } }
+  }
+
+  const passed = results.filter((r) => r.pass).length;
+  const total = results.length;
+  for (const r of results) {
+    process.stdout.write(`[${r.pass ? 'PASS' : 'FAIL'}] ${r.name}${r.pass ? '' : ' :: ' + r.detail}\n`);
+  }
+  process.stdout.write(`\ngen-publiccode selftest: ${passed}/${total} passed\n`);
+  return passed === total ? 0 : 1;
+}
+
+// ---------------------------------------------------------------------------
+// CLI
+// ---------------------------------------------------------------------------
+
+const HELP = `gen-publiccode.mjs — publiccode.yml + index.json generator (${SPEC_REF})
+
+  node gen-publiccode.mjs --root <repoDir> [--out publiccode.yml] [--index index.json]
+                          [--repo <name>] [--url <https url>] [--stdout]
+  node gen-publiccode.mjs --selftest    built-in fixture (positive + NEGATIVE), exit 0/1
+  node gen-publiccode.mjs --help
+
+Reads LICENSE / NOTICE / README / sbom.json from --root; emits publiccode.yml (v0.4 +
+x-k0nsult) and an index.json entry. Doctrine: hidden engine, agents-not-people,
+claim<=proof, No Password Custody (this tool NEVER signs). Read-only, offline.
+Exit: 0 ok · 1 validation · 2 missing input · 3 doctrine leak (PII / engine).`;
+
+function parseArgs(args) {
+  const o = {};
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '--stdout') o.stdout = true;
+    else if (a.startsWith('--')) { o[a.slice(2)] = args[i + 1]; i++; }
+  }
+  return o;
+}
+
+function main(argv) {
+  const args = argv.slice(2);
+  if (args.includes('--selftest')) process.exit(runSelftest());
+  if (args.includes('--help') || args.includes('-h') || args.length === 0) {
+    process.stdout.write(HELP + '\n');
+    process.exit(0);
+  }
+
+  const o = parseArgs(args);
+  try {
+    if (!o.root) throw new InputError('--root <repoDir> is required');
+    const repo = o.repo || path.basename(path.resolve(o.root));
+    const inputs = readRepo(o.root);
+    const { publiccode, entry } = generate(inputs, { repo, url: o.url });
+    const yml = toYaml(publiccode);
+
+    if (o.stdout) {
+      process.stdout.write(yml);
+      process.stdout.write('\n' + JSON.stringify(entry, null, 2) + '\n');
+    } else {
+      const outPath = o.out || path.join(o.root, 'publiccode.yml');
+      fs.writeFileSync(outPath, yml);
+      process.stdout.write(`wrote ${outPath} (evidence_class=${entry.evidenceClass})\n`);
+      if (o.index) {
+        const idx = mergeIndex(o.index, entry, inputs.sbom && inputs.sbom.metadata && inputs.sbom.metadata.timestamp);
+        fs.writeFileSync(o.index, JSON.stringify(idx, null, 2) + '\n');
+        process.stdout.write(`wrote ${o.index} (${idx.repos.length} repo(s))\n`);
+      }
+    }
+    process.exit(0);
+  } catch (e) {
+    process.stderr.write(`${e.name || 'Error'}: ${e.message}\n`);
+    if (e instanceof DoctrineError) process.exit(3);
+    if (e instanceof InputError) process.exit(2);
+    process.exit(1);
+  }
+}
+
+const invokedDirectly =
+  process.argv[1] && (import.meta.url === new URL(`file://${process.argv[1]}`).href ||
+    process.argv[1].endsWith('gen-publiccode.mjs'));
+if (invokedDirectly) main(process.argv);
