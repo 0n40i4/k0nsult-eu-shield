@@ -27,6 +27,51 @@ const HEX64 = /^[0-9a-f]{64}$/;
 const ISO8601 =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/;
 
+// model_ref MUST be a k0nsult DID — a stable machine handle for the model, not
+// free text. Free text is exactly where a person (name/email/phone) leaks in.
+// did:k0nsult:<method-specific-id>. No '@', no spaces, no '+'.
+const MODEL_REF_RE = /^did:k0nsult:[A-Za-z0-9._:-]+$/;
+
+// PII VALUE scan (agents-not-people). The closed schema only guards KEY NAMES;
+// it does NOT stop a person's email/PESEL/phone smuggled INSIDE the value of an
+// otherwise-allowed free-text field (id, model_ref). These patterns catch the
+// value itself. Structured fields (hash/timestamp/signature) have their own
+// strict format validators and are exempt from this scan to avoid hex/date
+// false positives — see PII_VALUE_SCAN_EXEMPT_KEYS.
+const PII_VALUE_SCAN_EXEMPT_KEYS = new Set([
+  'content_sha256', 'prev_record_sha256', 'timestamp', 'signature',
+]);
+const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+// PESEL / national id: an ISOLATED run of exactly 11 digits. Boundaries must be
+// non-alphanumeric (or string edge) so a hex/uuid token (e.g. a 12-hex uuid
+// segment) can NEVER be mistaken for a PESEL.
+const PESEL_RE = /(?<![0-9A-Za-z])\d{11}(?![0-9A-Za-z])/;
+// Phone: international (leading '+') OR a grouped national number (single digits
+// split by separators). Bare digit runs (hashes/uuids) are deliberately NOT
+// matched — only phone-SHAPED strings are.
+const PHONE_INTL_RE = /\+\d[\d\s().-]{6,}\d/;
+const PHONE_GROUPED_RE = /(?<![0-9A-Za-z])\d(?:[\s().-]\d){6,}(?![0-9A-Za-z])/;
+
+// Throws ValidationError if a free-text value carries a PII shape.
+function assertValueNoPII(str, pathLabel) {
+  if (typeof str !== 'string') return;
+  if (EMAIL_RE.test(str)) {
+    throw new ValidationError(
+      `PII value at "${pathLabel}": email-shaped string is forbidden (agents-not-people)`
+    );
+  }
+  if (PESEL_RE.test(str)) {
+    throw new ValidationError(
+      `PII value at "${pathLabel}": 11-digit (PESEL/national-id)-shaped string is forbidden (agents-not-people)`
+    );
+  }
+  if (PHONE_INTL_RE.test(str) || PHONE_GROUPED_RE.test(str)) {
+    throw new ValidationError(
+      `PII value at "${pathLabel}": phone-shaped string is forbidden (agents-not-people)`
+    );
+  }
+}
+
 // Fields whose PRESENCE in a record means it is carrying (or is shaped to carry)
 // personal data. agents-not-people: their presence alone is a hard validation
 // failure — we exclude free-text/identity by construction, we do NOT scrub it.
@@ -90,9 +135,13 @@ export function recordHash(record) {
 // PII / structural guard  (agents-not-people)
 // ---------------------------------------------------------------------------
 
-// Walks the ENTIRE record recursively. Any forbidden key anywhere (top level or
-// nested) => FAIL. Also fails on unknown top-level keys. This is the hard
-// negative test: a record with any name/person/email/pesel field FAILS.
+// Walks the ENTIRE record recursively and rejects PII on TWO axes:
+//   (a) forbidden KEY NAME anywhere (name/person/email/pesel/...), and
+//   (b) forbidden VALUE SHAPE (email/PESEL/phone) inside any free-text string.
+// Also fails on unknown top-level keys (closed schema). Axis (b) is what stops
+// the closed-schema bypass: id + model_ref are allowed keys, so a person hidden
+// IN THEIR VALUE would otherwise slip through. Structured fields
+// (hash/timestamp/signature) are exempt from the value scan (own format guard).
 export function assertNoPII(record) {
   if (record === null || typeof record !== 'object' || Array.isArray(record)) {
     throw new ValidationError('record must be a plain object');
@@ -107,12 +156,19 @@ export function assertNoPII(record) {
     }
   }
 
-  // 2. No forbidden PII key anywhere in the structure.
+  // 2. No forbidden PII key AND no PII-shaped value anywhere in the structure.
   const forbidden = new Set(FORBIDDEN_PII_KEYS.map((k) => k.toLowerCase()));
-  const walk = (node, pathPrefix) => {
+  const walk = (node, pathPrefix, keyName) => {
+    if (typeof node === 'string') {
+      // Value scan — skip structured fields whose format is separately enforced.
+      if (!PII_VALUE_SCAN_EXEMPT_KEYS.has(keyName)) {
+        assertValueNoPII(node, pathPrefix.replace(/\.$/, '') || keyName);
+      }
+      return;
+    }
     if (node === null || typeof node !== 'object') return;
     if (Array.isArray(node)) {
-      node.forEach((v, i) => walk(v, `${pathPrefix}[${i}]`));
+      node.forEach((v, i) => walk(v, `${pathPrefix}[${i}]`, keyName));
       return;
     }
     for (const [k, v] of Object.entries(node)) {
@@ -121,10 +177,10 @@ export function assertNoPII(record) {
           `PII field "${pathPrefix}${k}" is forbidden (agents-not-people)`
         );
       }
-      walk(v, `${pathPrefix}${k}.`);
+      walk(v, `${pathPrefix}${k}.`, k);
     }
   };
-  walk(record, '');
+  walk(record, '', '');
 }
 
 // Full structural validation of a record.
@@ -142,6 +198,11 @@ export function validateRecord(record) {
   }
   if (typeof record.model_ref !== 'string' || record.model_ref.length === 0) {
     throw new ValidationError('model_ref must be a non-empty string');
+  }
+  if (!MODEL_REF_RE.test(record.model_ref)) {
+    throw new ValidationError(
+      'model_ref must be a did:k0nsult:* identifier (no free text / PII)'
+    );
   }
   const prev = record.prev_record_sha256;
   if (prev !== null && !(typeof prev === 'string' && HEX64.test(prev))) {
@@ -374,6 +435,49 @@ function runSelftest() {
     ok('negative: non-null signature => FAIL (No Password Custody)');
   } catch (e) {
     fail('negative: non-null signature => FAIL (No Password Custody)', e.message);
+  }
+
+  // --- NEGATIVE 4b: PII smuggled into free-text VALUES (id / model_ref) ----
+  // The judge's exploit: the closed schema lets id + model_ref through as
+  // strings, and a person's email/PESEL/phone hidden IN THE VALUE used to PASS
+  // (the key-only walk never inspected values). Each MUST now FAIL, and
+  // model_ref MUST be a did:k0nsult:* handle (no free text).
+  const valuePiiCases = [
+    { label: 'email in id', opts: { id: 'ticket-jan.kowalski@example.com' } },
+    { label: '11-digit PESEL in id', opts: { id: 'ref-00000000000' } },
+    { label: 'intl phone in id', opts: { id: 'call-+48 123 456 789' } },
+    { label: 'non-DID model_ref (free text)', opts: { model_ref: 'gpt-4-turbo' } },
+    { label: 'email in model_ref', opts: { model_ref: 'did:k0nsult:jan@example.com' } },
+    { label: 'PESEL in model_ref path', opts: { model_ref: 'did:k0nsult:ref:00000000000' } },
+  ];
+  for (const { label, opts } of valuePiiCases) {
+    try {
+      let threw = false;
+      try {
+        disclose(Buffer.from('v', 'utf8'), 'not-ai', ts, opts);
+      } catch (e) {
+        threw = e instanceof ValidationError;
+      }
+      if (!threw) throw new Error(`value-PII "${label}" was NOT rejected`);
+      ok(`negative: ${label} => FAIL`);
+    } catch (e) {
+      fail(`negative: ${label} => FAIL`, e.message);
+    }
+  }
+
+  // --- POSITIVE 1b: clean uuid id + valid DID model_ref => OK (no FP) ------
+  // Guards the value-scan against false positives: a normal uuid id (whose 12-
+  // hex segment can be all digits) and a legit did:k0nsult model_ref must PASS.
+  try {
+    const rec = disclose(Buffer.from('clean', 'utf8'), 'ai-generated', ts, {
+      id: '550e8400-e29b-41d4-a716-446655440000',
+      model_ref: 'did:k0nsult:example:model-x',
+    });
+    if (rec.model_ref !== 'did:k0nsult:example:model-x') throw new Error('model_ref mangled');
+    if (verify(rec, Buffer.from('clean', 'utf8')) !== 'MATCH') throw new Error('expected MATCH');
+    ok('positive: clean uuid id + did:k0nsult model_ref => OK (no false positive)');
+  } catch (e) {
+    fail('positive: clean uuid id + did:k0nsult model_ref => OK (no false positive)', e.message);
   }
 
   // --- POSITIVE 2: append-only hash-chained registry ----------------------

@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:267950b4-688e-412e-81b1-f6261ad6b9ef",
+  "serialNumber": "urn:uuid:16b63377-74f6-4cec-96aa-413421c9e00e",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-19T10:09:58.182Z",
+    "timestamp": "2026-07-19T19:34:31.693Z",
     "tools": [
       {
         "vendor": "K0NSULT",
@@ -17,7 +17,14 @@
       "type": "application",
       "bom-ref": "k0nsult-opensource-surface",
       "name": "K0NSULT open-source surface (ai-truth / uni0nai / ipIII)",
-      "version": "1.0.0"
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
     },
     "properties": [
       {
@@ -29,8 +36,8 @@
         "value": "all files under root (recursive, excl. .git/node_modules) + node deps"
       },
       {
-        "name": "k0nsult:license_proposed",
-        "value": "Apache-2.0 (patrz LICENSE.proposed)"
+        "name": "k0nsult:license",
+        "value": "Apache-2.0"
       },
       {
         "name": "k0nsult:stats",
@@ -77,7 +84,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "91fb2f04963f84184ea0a2d69a0264500a2d1c1f0087a5462093c94c24ff42bc"
+          "content": "c2ea3bb5dcb3c9bbfc0d86f746fbd4778dc015320ab130423bcf92dbe317477b"
         }
       ],
       "properties": [
@@ -87,7 +94,7 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "18735"
+          "value": "23872"
         },
         {
           "name": "k0nsult:surface",
@@ -301,7 +308,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3359ea11b3bdde09d47f03740e257cdcefbb1a0161878cb792aa5863e5d83269"
+          "content": "b44e41deed1d991b2ba132410c77a44ec459f5fd18d65a347962fbef4f559c4a"
         }
       ],
       "properties": [
@@ -311,7 +318,7 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "11357"
+          "value": "11348"
         },
         {
           "name": "k0nsult:surface",
@@ -329,7 +336,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "e010a810b2c0bbb73f7a89fe83bea0d51428cb779399ccb6d96014a4bef200f5"
+          "content": "4736875c33dca45dd481d666d0690398266e156f80f00b7cffdddcdc6dc2d5b2"
         }
       ],
       "properties": [
@@ -339,7 +346,7 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "1888"
+          "value": "1912"
         },
         {
           "name": "k0nsult:surface",
