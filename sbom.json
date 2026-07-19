@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:763fb799-0653-41e8-8aab-59637edb75e4",
+  "serialNumber": "urn:uuid:e5933f9b-bc92-4071-acdb-8712dfeaee80",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-18T21:18:17.804Z",
+    "timestamp": "2026-07-19T07:24:19.679Z",
     "tools": [
       {
         "vendor": "K0NSULT",
@@ -34,11 +34,39 @@
       },
       {
         "name": "k0nsult:stats",
-        "value": "{\"total\":10,\"files_html\":7,\"data_json\":0,\"code_files\":0,\"other_files\":3,\"node_libraries\":0}"
+        "value": "{\"total\":11,\"files_html\":7,\"data_json\":0,\"code_files\":0,\"other_files\":4,\"node_libraries\":0}"
       }
     ]
   },
   "components": [
+    {
+      "type": "file",
+      "bom-ref": "surface:art50/SPEC-art50-toolkit.md",
+      "name": "SPEC-art50-toolkit.md",
+      "group": "other",
+      "version": "1.0.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "01b69441ce53c17b2f95375ceea992f8e600fc94d2e0a87edfb57bfdb5865532"
+        }
+      ],
+      "properties": [
+        {
+          "name": "k0nsult:path",
+          "value": "art50/SPEC-art50-toolkit.md"
+        },
+        {
+          "name": "k0nsult:bytes",
+          "value": "2818"
+        },
+        {
+          "name": "k0nsult:surface",
+          "value": "open-source"
+        }
+      ]
+    },
     {
       "type": "file",
       "bom-ref": "surface:LICENSE",
