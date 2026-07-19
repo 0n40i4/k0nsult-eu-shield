@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:e5933f9b-bc92-4071-acdb-8712dfeaee80",
+  "serialNumber": "urn:uuid:3a9c9af7-1d78-4f7f-b2a5-2c279a42920c",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-19T07:24:19.679Z",
+    "timestamp": "2026-07-19T08:52:05.711Z",
     "tools": [
       {
         "vendor": "K0NSULT",
@@ -34,7 +34,7 @@
       },
       {
         "name": "k0nsult:stats",
-        "value": "{\"total\":11,\"files_html\":7,\"data_json\":0,\"code_files\":0,\"other_files\":4,\"node_libraries\":0}"
+        "value": "{\"total\":13,\"files_html\":7,\"data_json\":0,\"code_files\":0,\"other_files\":6,\"node_libraries\":0}"
       }
     ]
   },
@@ -116,6 +116,62 @@
         {
           "name": "k0nsult:bytes",
           "value": "1888"
+        },
+        {
+          "name": "k0nsult:surface",
+          "value": "open-source"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "surface:osor/PUBLICCODE-GENERATOR-SPEC.md",
+      "name": "PUBLICCODE-GENERATOR-SPEC.md",
+      "group": "other",
+      "version": "1.0.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "587952b375a2172e0bd9dade09285a081e802e6364f296fd2c161142c5233372"
+        }
+      ],
+      "properties": [
+        {
+          "name": "k0nsult:path",
+          "value": "osor/PUBLICCODE-GENERATOR-SPEC.md"
+        },
+        {
+          "name": "k0nsult:bytes",
+          "value": "16191"
+        },
+        {
+          "name": "k0nsult:surface",
+          "value": "open-source"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "surface:pilot/ADOPTION-KIT.md",
+      "name": "ADOPTION-KIT.md",
+      "group": "other",
+      "version": "1.0.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5ee86dd45c9ae69c69b03a6872ba213f5ee7f0e556fc2afc06a4fc67c766454e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "k0nsult:path",
+          "value": "pilot/ADOPTION-KIT.md"
+        },
+        {
+          "name": "k0nsult:bytes",
+          "value": "15138"
         },
         {
           "name": "k0nsult:surface",
