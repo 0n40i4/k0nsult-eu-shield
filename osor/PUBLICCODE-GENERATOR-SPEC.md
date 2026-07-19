@@ -64,7 +64,7 @@ Bazowa zgodność: `publiccodeYmlVersion: '0.4'`. Pola standardowe (`name`, `url
 ```yaml
 publiccodeYmlVersion: '0.4'
 name: k0nsult-eu-shield
-url: 'https://github.com/k0nsult/k0nsult-eu-shield'
+url: 'https://github.com/0n40i4/k0nsult-eu-shield'
 releaseDate: '2026-07-19'
 softwareVersion: '0.1.0'
 developmentStatus: development
@@ -117,7 +117,7 @@ x-k0nsult:
   sbom:
     format: CycloneDX-1.5
     path: sbom/cyclonedx.json
-    url: 'https://github.com/k0nsult/k0nsult-eu-shield/blob/main/sbom/cyclonedx.json'
+    url: 'https://github.com/0n40i4/k0nsult-eu-shield/blob/main/sbom/cyclonedx.json'
     hash: 'sha256:<64-hex>'
   provenance_chain:
     - manifest_hash: 'sha256:<64-hex>'
@@ -252,15 +252,15 @@ Przykładowa instancja `index.json`:
   "repos": [
     {
       "name": "k0nsult-eu-shield",
-      "url": "https://github.com/k0nsult/k0nsult-eu-shield",
-      "publiccodeUrl": "https://github.com/k0nsult/k0nsult-eu-shield/blob/main/publiccode.yml",
+      "url": "https://github.com/0n40i4/k0nsult-eu-shield",
+      "publiccodeUrl": "https://github.com/0n40i4/k0nsult-eu-shield/blob/main/publiccode.yml",
       "evidenceClass": "DOWOD",
       "evidenceReason": "manifest hash + CycloneDX SBOM zweryfikowane",
       "manifestHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
       "sbom": {
         "present": true,
         "format": "CycloneDX-1.5",
-        "url": "https://github.com/k0nsult/k0nsult-eu-shield/blob/main/sbom/cyclonedx.json",
+        "url": "https://github.com/0n40i4/k0nsult-eu-shield/blob/main/sbom/cyclonedx.json",
         "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
       },
       "doctrine": {
@@ -272,8 +272,8 @@ Przykładowa instancja `index.json`:
     },
     {
       "name": "ai-truth-core",
-      "url": "https://github.com/k0nsult/ai-truth-core",
-      "publiccodeUrl": "https://github.com/k0nsult/ai-truth-core/blob/main/publiccode.yml",
+      "url": "https://github.com/0n40i4/k0nsult-ai-truth-core",
+      "publiccodeUrl": "https://github.com/0n40i4/k0nsult-ai-truth-core/blob/main/publiccode.yml",
       "evidenceClass": "GAP",
       "evidenceReason": "SBOM jeszcze nie wygenerowany — jawny ROADMAP",
       "manifestHash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",

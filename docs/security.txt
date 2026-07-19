@@ -12,7 +12,7 @@
 # SECURITY.md.
 
 # Preferred: GitHub private security advisory on this repository.
-Contact: https://github.com/k0nsult/k0nsult-eu-shield/security/advisories/new
+Contact: https://github.com/0n40i4/k0nsult-eu-shield/security/advisories/new
 Contact: mailto:security@k0nsult.cloud
 
 # Refresh before this date. Keep it under a year per RFC 9116.
@@ -21,7 +21,7 @@ Expires: 2027-01-01T00:00:00.000Z
 Encryption: https://k0nsult.cloud/.well-known/pgp-key.txt
 Preferred-Languages: pl, en
 Canonical: https://k0nsult.cloud/.well-known/security.txt
-Policy: https://github.com/k0nsult/k0nsult-eu-shield/blob/main/SECURITY.md
-Acknowledgments: https://github.com/k0nsult/k0nsult-eu-shield/blob/main/BUG-BOUNTY.md#hall-of-reputation
+Policy: https://github.com/0n40i4/k0nsult-eu-shield/blob/main/SECURITY.md
+Acknowledgments: https://github.com/0n40i4/k0nsult-eu-shield/blob/main/BUG-BOUNTY.md#hall-of-reputation
 
 # Reward is SOULBOUND REPUTATION — not money, not crypto. See BUG-BOUNTY.md.

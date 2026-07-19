@@ -103,7 +103,7 @@ carry the reputation attestations:
 ## 6. Stay in sync
 
 ```bash
-git remote add upstream https://github.com/k0nsult/k0nsult-eu-shield
+git remote add upstream https://github.com/0n40i4/k0nsult-eu-shield
 git fetch upstream
 git merge upstream/main      # or rebase; resolve surface conflicts in your favour
 ```

@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:903884fa-6dd2-41b7-bcd2-f087b48eb0db",
+  "serialNumber": "urn:uuid:416ea8e3-c401-47cf-b1f8-855afebd824f",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-19T09:05:40.704Z",
+    "timestamp": "2026-07-19T09:08:47.715Z",
     "tools": [
       {
         "vendor": "K0NSULT",
@@ -133,7 +133,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "49fb88d64413b2cf582ef474ee5b5830f573c7f078a10c8a1b8051fb27ebe8ed"
+          "content": "2e12322df5ff6c7d2c955b85d8826368a5fe98e0a652fd5c6b27c015214b9fdf"
         }
       ],
       "properties": [
@@ -143,7 +143,7 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "1333"
+          "value": "1330"
         },
         {
           "name": "k0nsult:surface",
@@ -161,7 +161,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "be1b1cc5c3ec44fc06403618dac7b4b89ca1df08aebd830b0abdfa8837c01d03"
+          "content": "278126f578d78e9abd0590c0da9866f64968764c66f796d648fbc13b7c4a16b4"
         }
       ],
       "properties": [
@@ -171,7 +171,7 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "5249"
+          "value": "5248"
         },
         {
           "name": "k0nsult:surface",
@@ -273,7 +273,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "587952b375a2172e0bd9dade09285a081e802e6364f296fd2c161142c5233372"
+          "content": "703ea6970189ea8853c41a4b1691ca8bc30e90739622c9b8d5f97117cd303821"
         }
       ],
       "properties": [
@@ -283,7 +283,7 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "16191"
+          "value": "16200"
         },
         {
           "name": "k0nsult:surface",
