@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:ea462d57-21f7-4115-9b4f-71f679f4169d",
+  "serialNumber": "urn:uuid:a30e8f1d-ba2b-4a90-9605-f888b60fe492",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-19T09:37:30.733Z",
+    "timestamp": "2026-07-19T09:52:15.679Z",
     "tools": [
       {
         "vendor": "K0NSULT",
@@ -34,11 +34,39 @@
       },
       {
         "name": "k0nsult:stats",
-        "value": "{\"total\":21,\"files_html\":7,\"data_json\":0,\"code_files\":2,\"other_files\":12,\"node_libraries\":0}"
+        "value": "{\"total\":22,\"files_html\":7,\"data_json\":0,\"code_files\":3,\"other_files\":12,\"node_libraries\":0}"
       }
     ]
   },
   "components": [
+    {
+      "type": "file",
+      "bom-ref": "surface:a11y-check.mjs",
+      "name": "a11y-check.mjs",
+      "group": "code",
+      "version": "1.0.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "24ad9348ad0da6b72777d76aeb498c8b1cbbb1effae32f02366a616c8e6bda69"
+        }
+      ],
+      "properties": [
+        {
+          "name": "k0nsult:path",
+          "value": "a11y-check.mjs"
+        },
+        {
+          "name": "k0nsult:bytes",
+          "value": "7432"
+        },
+        {
+          "name": "k0nsult:surface",
+          "value": "open-source"
+        }
+      ]
+    },
     {
       "type": "file",
       "bom-ref": "surface:art50/art50.mjs",
