@@ -1,0 +1,27 @@
+# k0nsult-eu-shield — security.txt (RFC 9116)
+#
+# TEMPLATE — before publishing, the operator MUST:
+#   1. confirm the Contact channels below are live and monitored,
+#   2. set/refresh Expires to a date < 1 year out (refresh before it lapses),
+#   3. PGP-sign this file (clearsign) and publish the signature.
+# The signing key is held by the operator, NOT the agent (No Password Custody).
+#
+# Serve this file at:  /.well-known/security.txt   (and, if needed, /security.txt)
+# Serve over HTTPS.  Scope note: this covers the OPEN-COMMONS surfaces in this
+# repository. The proprietary k0nsult.cloud engine is out of scope — see
+# SECURITY.md.
+
+# Preferred: GitHub private security advisory on this repository.
+Contact: https://github.com/k0nsult/k0nsult-eu-shield/security/advisories/new
+Contact: mailto:security@k0nsult.cloud
+
+# Refresh before this date. Keep it under a year per RFC 9116.
+Expires: 2027-01-01T00:00:00.000Z
+
+Encryption: https://k0nsult.cloud/.well-known/pgp-key.txt
+Preferred-Languages: pl, en
+Canonical: https://k0nsult.cloud/.well-known/security.txt
+Policy: https://github.com/k0nsult/k0nsult-eu-shield/blob/main/SECURITY.md
+Acknowledgments: https://github.com/k0nsult/k0nsult-eu-shield/blob/main/BUG-BOUNTY.md#hall-of-reputation
+
+# Reward is SOULBOUND REPUTATION — not money, not crypto. See BUG-BOUNTY.md.
