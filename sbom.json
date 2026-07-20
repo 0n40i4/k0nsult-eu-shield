@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:90f87b87-3833-416c-a163-ce15523fdb08",
+  "serialNumber": "urn:uuid:ec8461f9-4d5e-4871-b0e0-1928650af2b9",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-20T01:05:54.736Z",
+    "timestamp": "2026-07-20T02:31:18.229Z",
     "tools": [
       {
         "vendor": "K0NSULT",
