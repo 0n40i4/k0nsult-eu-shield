@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:8a3ed9a0-063b-43d8-906b-59109a75e901",
+  "serialNumber": "urn:uuid:8fcd23da-e418-4877-9f84-359bb7ce3f0d",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-20T13:35:33.808Z",
+    "timestamp": "2026-07-20T15:13:59.932Z",
     "tools": [
       {
         "vendor": "K0NSULT",
@@ -252,7 +252,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2e12322df5ff6c7d2c955b85d8826368a5fe98e0a652fd5c6b27c015214b9fdf"
+          "content": "1d1865f74401d453f504f93a250ff6bb4aae590e2601f4b81880eb7f0f0da455"
         }
       ],
       "properties": [
@@ -262,7 +262,7 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "1330"
+          "value": "1256"
         },
         {
           "name": "k0nsult:eol",
@@ -444,7 +444,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "66de172cb71d15bbcf4b1bd1c2e00057b290745c080c3614c1ffd0d2c20576b3"
+          "content": "7bf630354747dc0fbc3c340f400864a208662c4edebfe05beada29695ecf6efa"
         }
       ],
       "properties": [
@@ -454,7 +454,7 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "1923"
+          "value": "2153"
         },
         {
           "name": "k0nsult:eol",
@@ -572,7 +572,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3b3348c447e7ee15a5f4477a5505fa83fe7ecd8e3271673463fbed63821fba27"
+          "content": "ca166169a2530b41d63a9af8460748a05907f8946e1116888a000fbb61180c5c"
         }
       ],
       "properties": [
@@ -582,7 +582,7 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "4857"
+          "value": "623"
         },
         {
           "name": "k0nsult:eol",
@@ -636,7 +636,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f25669f0edec0a8e96c3af8808536adfe5f5d860585759001d9a510cf46f80dc"
+          "content": "9f53b43393132715ab8eb39b1b23d00bd17f5e0d021839a49104601b66c60021"
         }
       ],
       "properties": [
@@ -646,7 +646,7 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "22672"
+          "value": "22737"
         },
         {
           "name": "k0nsult:eol",
