@@ -57,6 +57,22 @@ function isNonEmptyString(v) {
   return typeof v === 'string' && v.trim().length > 0;
 }
 
+// H9: roles that REMOVE the element from the accessibility tree — never valid for a visible
+// art.50 disclosure label (a screen reader would not announce it).
+const HIDING_ROLES = new Set(['presentation', 'none']);
+// Pragmatic allowlist of ARIA roles usable for a visible AI-disclosure label. A garbage role
+// (e.g. "banana") is not a real role and is not exposed meaningfully → reject.
+const USABLE_ROLES = new Set([
+  'status', 'note', 'alert', 'region', 'img', 'complementary', 'contentinfo',
+  'mark', 'tooltip', 'group', 'definition', 'term', 'log', 'timer', 'article',
+  'banner', 'heading', 'caption',
+]);
+function isUsableAriaRole(v) {
+  const r = String(v).trim().toLowerCase();
+  if (HIDING_ROLES.has(r)) return false;
+  return USABLE_ROLES.has(r);
+}
+
 /**
  * Waliduje metadane etykiety art.50 wg EN 301 549 / WCAG 2.2 AA.
  * @param {object} widgetMeta
@@ -72,6 +88,13 @@ export function check(widgetMeta) {
 
   if (!isNonEmptyString(widgetMeta.aria_role)) {
     violations.push({ ...RULES.ARIA_ROLE, severity: 'error' });
+  } else if (!isUsableAriaRole(widgetMeta.aria_role)) {
+    violations.push({
+      rule: 'aria_role',
+      wcag: 'WCAG 2.2 - 4.1.2 Name, Role, Value / EN 301 549 9.4.1.2',
+      message: `aria_role "${widgetMeta.aria_role}" nie eksponuje elementu czytnikowi: rola ukrywajaca (presentation/none) lub nieznana (H9).`,
+      severity: 'error',
+    });
   }
   if (!isNonEmptyString(widgetMeta.aria_label)) {
     violations.push({ ...RULES.ARIA_LABEL, severity: 'error' });

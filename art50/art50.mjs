@@ -56,8 +56,12 @@ const PHONE_INTL_RE = /\+\d[\d\s().-]{6,}\d/;
 const PHONE_GROUPED_RE = /(?<![0-9A-Za-z])\d(?:[\s().-]\d){6,}(?![0-9A-Za-z])/;
 
 // Throws ValidationError if a free-text value carries a PII shape.
+const MAX_VALUE_LEN = 4096; // H8: cap scanned length — kills O(n^2) ReDoS on hostile huge values.
 function assertValueNoPII(str, pathLabel) {
   if (typeof str !== 'string') return;
+  if (str.length > MAX_VALUE_LEN) {
+    throw new ValidationError(`oversized value at "${pathLabel}": >${MAX_VALUE_LEN} chars (rejected, DoS/ReDoS guard)`);
+  }
   if (EMAIL_RE.test(str)) {
     throw new ValidationError(
       `PII value at "${pathLabel}": email-shaped string is forbidden (agents-not-people)`
@@ -161,7 +165,11 @@ export function assertNoPII(record) {
 
   // 2. No forbidden PII key AND no PII-shaped value anywhere in the structure.
   const forbidden = new Set(FORBIDDEN_PII_KEYS.map((k) => k.toLowerCase()));
-  const walk = (node, pathPrefix, keyName) => {
+  const MAX_DEPTH = 200; // H7: bound recursion — a deep value under an allowed key FAILS (fail-closed), never crashes.
+  const walk = (node, pathPrefix, keyName, depth = 0) => {
+    if (depth > MAX_DEPTH) {
+      throw new ValidationError(`record nesting exceeds MAX_DEPTH=${MAX_DEPTH} at "${pathPrefix}" (DoS guard)`);
+    }
     if (typeof node === 'string') {
       // Value scan — skip structured fields whose format is separately enforced.
       if (!PII_VALUE_SCAN_EXEMPT_KEYS.has(keyName)) {
@@ -171,7 +179,7 @@ export function assertNoPII(record) {
     }
     if (node === null || typeof node !== 'object') return;
     if (Array.isArray(node)) {
-      node.forEach((v, i) => walk(v, `${pathPrefix}[${i}]`, keyName));
+      node.forEach((v, i) => walk(v, `${pathPrefix}[${i}]`, keyName, depth + 1));
       return;
     }
     for (const [k, v] of Object.entries(node)) {
@@ -180,10 +188,10 @@ export function assertNoPII(record) {
           `PII field "${pathPrefix}${k}" is forbidden (agents-not-people)`
         );
       }
-      walk(v, `${pathPrefix}${k}.`, k);
+      walk(v, `${pathPrefix}${k}.`, k, depth + 1);
     }
   };
-  walk(record, '', '');
+  walk(record, '', '', 0);
 }
 
 // Full structural validation of a record.
