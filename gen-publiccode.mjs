@@ -213,6 +213,7 @@ export function generate(inputs, opts = {}) {
     throw new InputError('opts.repo (repository name) is required');
   }
   const url = opts.url || `${GITHUB_BASE}/${repo}`;
+  const branch = opts.branch || 'main';
 
   const mHash = inputs.sbom ? manifestHash(inputs.sbom) : null;
   const sHash = inputs.sbomBuf ? rawBytesHash(inputs.sbomBuf) : null;
@@ -242,7 +243,7 @@ export function generate(inputs, opts = {}) {
       ? inputs.sbom.metadata.component.version
       : '0.0.0');
 
-  const sbomUrl = sbomFormat ? `${url}/blob/main/sbom.json` : undefined;
+  const sbomUrl = sbomFormat ? `${url}/blob/${branch}/sbom.json` : undefined;
 
   // --- publiccode.yml model (v0.4 core + x-k0nsult extension) ----------------
   const publiccode = {
@@ -293,7 +294,7 @@ export function generate(inputs, opts = {}) {
   const entry = {
     name: repo,
     url,
-    publiccodeUrl: `${url}/blob/main/publiccode.yml`,
+    publiccodeUrl: `${url}/blob/${branch}/publiccode.yml`,
     evidenceClass: ev.evidence_class,
     evidenceReason: ev.evidence_reason,
     manifestHash: mHash || undefined,
@@ -690,7 +691,7 @@ function main(argv) {
     if (!o.root) throw new InputError('--root <repoDir> is required');
     const repo = o.repo || path.basename(path.resolve(o.root));
     const inputs = readRepo(o.root);
-    const { publiccode, entry } = generate(inputs, { repo, url: o.url });
+    const { publiccode, entry } = generate(inputs, { repo, url: o.url, branch: o.branch });
     const yml = toYaml(publiccode);
 
     if (o.stdout) {
