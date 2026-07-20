@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:ec8461f9-4d5e-4871-b0e0-1928650af2b9",
+  "serialNumber": "urn:uuid:d4dc8320-275d-4bd1-8cbb-d1de85e0f4e6",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-20T02:31:18.229Z",
+    "timestamp": "2026-07-20T07:59:59.598Z",
     "tools": [
       {
         "vendor": "K0NSULT",
@@ -41,7 +41,7 @@
       },
       {
         "name": "k0nsult:stats",
-        "value": "{\"total\":22,\"files_html\":7,\"data_json\":0,\"code_files\":3,\"other_files\":12,\"node_libraries\":0}"
+        "value": "{\"total\":23,\"files_html\":7,\"data_json\":0,\"code_files\":3,\"other_files\":13,\"node_libraries\":0}"
       }
     ]
   },
@@ -56,7 +56,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "0f2854db68c8003262c9768735f1c91f195523c3f44a66231ebf838fb4ba860f"
+          "content": "4ae131e44b2cf6dbb8e23f979febce23824f5141019ddc436081fec038a4d450"
         }
       ],
       "properties": [
@@ -66,7 +66,7 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "8553"
+          "value": "8715"
         },
         {
           "name": "k0nsult:surface",
@@ -291,6 +291,34 @@
         {
           "name": "k0nsult:bytes",
           "value": "6125"
+        },
+        {
+          "name": "k0nsult:surface",
+          "value": "open-source"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "surface:KNOWN-LIMITATIONS.md",
+      "name": "KNOWN-LIMITATIONS.md",
+      "group": "other",
+      "version": "1.0.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "45bdf71c88d92f1c3faeba541e73ef6549ff546291025a97af1c379a3dc409c7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "k0nsult:path",
+          "value": "KNOWN-LIMITATIONS.md"
+        },
+        {
+          "name": "k0nsult:bytes",
+          "value": "3756"
         },
         {
           "name": "k0nsult:surface",

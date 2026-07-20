@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // a11y-check.mjs — K0NSULT EU-SHIELD
-// Walidator dostepnosci etykiety art.50 AI Act (EN 301 549 / WCAG 2.2 AA).
+// Walidator dostepnosci etykiety art.50 AI Act (subset of WCAG 2.0 Level A (NOT full WCAG 2.2 AA — see KNOWN-LIMITATIONS.md)).
 //
 // Doktryna:
 //   - Silnik ukryty: ZERO kodu k0nsult.cloud, ZERO sekretow, ZERO PII.
@@ -74,7 +74,7 @@ function isUsableAriaRole(v) {
 }
 
 /**
- * Waliduje metadane etykiety art.50 wg EN 301 549 / WCAG 2.2 AA.
+ * Waliduje metadane etykiety art.50 wg subset of WCAG 2.0 Level A (NOT full WCAG 2.2 AA — see KNOWN-LIMITATIONS.md).
  * @param {object} widgetMeta
  * @returns {{ok: boolean, violations: Array<{rule:string,message:string,wcag:string,severity:string}>}}
  */
@@ -230,7 +230,7 @@ if (process.argv.includes('--selftest')) {
   const ok = runSelftest();
   process.exit(ok ? 0 : 1);
 } else if (invokedDirectly) {
-  console.log('a11y-check.mjs — walidator etykiety art.50 (EN 301 549 / WCAG 2.2 AA)');
+  console.log('a11y-check.mjs — walidator etykiety art.50 (subset of WCAG 2.0 Level A (NOT full WCAG 2.2 AA — see KNOWN-LIMITATIONS.md))');
   console.log('Uzycie: node a11y-check.mjs --selftest');
   console.log('API:    import { check } from "./a11y-check.mjs"; check(widgetMeta)');
   process.exit(0);
