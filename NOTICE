@@ -21,6 +21,9 @@ NOT INCLUDED (proprietary, never open-sourced):
     — that API is the integration boundary; the engine behind it is proprietary and
     is NOT part of this repository.
   - personal data (PII), secrets, keys (No Password Custody).
+  - the ipIII evidence-attestation module — a COMMERCIAL product currently for sale;
+    NOT open-sourced and NOT covered by the Apache-2.0 grant here (open-source only
+    conditionally, if unsold — operator Human Override).
 
 The email addresses inside these pages are PUBLIC institutional contacts of EU data
 protection authorities and the EU AI Office — regulatory registry data, not PII.
