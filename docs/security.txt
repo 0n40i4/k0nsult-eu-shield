@@ -1,10 +1,9 @@
 # k0nsult-eu-shield — security.txt (RFC 9116)
 #
-# TEMPLATE — before publishing, the operator MUST:
-#   1. confirm the Contact channels below are live and monitored,
-#   2. set/refresh Expires to a date < 1 year out (refresh before it lapses),
-#   3. PGP-sign this file (clearsign) and publish the signature.
-# The signing key is held by the operator, NOT the agent (No Password Custody).
+# ACTIVE. Primary channel = GitHub private security advisory (link below), which is
+# live for this repository. Operator TODO (No Password Custody — key held off-tool):
+#   - PGP-clearsign this file and publish the signature,
+#   - refresh Expires before it lapses.
 #
 # Serve this file at:  /.well-known/security.txt   (and, if needed, /security.txt)
 # Serve over HTTPS.  Scope note: this covers the OPEN-COMMONS surfaces in this
