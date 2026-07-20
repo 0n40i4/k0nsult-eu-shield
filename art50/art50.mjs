@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
 // art50.mjs — AI Act art.50 transparency toolkit (reference implementation)
 // Repo: k0nsult-eu-shield · License: Apache-2.0 · art.50 applies 2.08.2026.
 //
@@ -412,6 +413,50 @@ function runSelftest() {
     }
   }
 
+  // --- NEGATIVE 2i: closed-schema ISOLATION (mutation-proven) -------------
+  // An unknown top-level key that is NOT in FORBIDDEN_PII_KEYS and whose value
+  // is NOT PII-shaped. It can ONLY be caught by the closed-schema check (step 1
+  // of assertNoPII). Delete that check and this case silently passes => this
+  // vector fails iff closed-schema is removed, and is unaffected by removing
+  // FORBIDDEN_PII_KEYS. Proves closed-schema independently.
+  try {
+    const base = disclose(Buffer.from('x', 'utf8'), 'not-ai', ts);
+    const unknownKey = { ...base, coverage_note: 'benign-non-pii-value' };
+    let threw = false;
+    try {
+      assertNoPII(unknownKey);
+    } catch (e) {
+      threw = e instanceof ValidationError;
+    }
+    if (!threw) throw new Error('unknown non-PII key was NOT rejected (closed-schema not enforced)');
+    ok('negative: unknown non-PII key => FAIL (isolates closed-schema)');
+  } catch (e) {
+    fail('negative: unknown non-PII key => FAIL (isolates closed-schema)', e.message);
+  }
+
+  // --- NEGATIVE 2ii: FORBIDDEN_PII_KEYS ISOLATION (mutation-proven) -------
+  // A forbidden PII KEY nested under an ALLOWED top-level key (model_ref). The
+  // closed schema only checks TOP-LEVEL keys, so `model_ref` passes step 1; the
+  // nested key would slip through. Its value is a plain personal NAME — which is
+  // deliberately NOT shape-detectable by the value scan (doctrine note lines
+  // 9-12). Only the FORBIDDEN_PII_KEYS denylist catches it. Delete that denylist
+  // and this case passes => this vector fails iff FORBIDDEN_PII_KEYS is removed,
+  // and is unaffected by removing closed-schema. Proves the denylist independently.
+  try {
+    const base = disclose(Buffer.from('x', 'utf8'), 'not-ai', ts);
+    const nestedPiiKey = { ...base, model_ref: { surname: 'Kowalski' } };
+    let threw = false;
+    try {
+      assertNoPII(nestedPiiKey);
+    } catch (e) {
+      threw = e instanceof ValidationError;
+    }
+    if (!threw) throw new Error('nested PII key past closed-schema was NOT rejected (denylist not enforced)');
+    ok('negative: nested PII key under allowed key => FAIL (isolates FORBIDDEN_PII_KEYS)');
+  } catch (e) {
+    fail('negative: nested PII key under allowed key => FAIL (isolates FORBIDDEN_PII_KEYS)', e.message);
+  }
+
   // --- NEGATIVE 3: deeply nested PII => FAIL ------------------------------
   try {
     const base = disclose(Buffer.from('y', 'utf8'), 'not-ai', ts);
@@ -541,6 +586,61 @@ function runSelftest() {
     ok('negative: append with wrong prev => FAIL');
   } catch (e) {
     fail('negative: append with wrong prev => FAIL', e.message);
+  }
+
+  // --- NEGATIVE 7: bad content_sha256 format => FAIL (isolates HEX64) ------
+  // Passes assertNoPII (content_sha256 is a closed-schema key, exempt from the
+  // value scan) so the ONLY guard left is the HEX64 format check. Fails iff that
+  // check is removed.
+  try {
+    const base = disclose(Buffer.from('x', 'utf8'), 'not-ai', ts);
+    const badHash = { ...base, content_sha256: 'deadbeef' }; // valid hex chars but not 64 long
+    let threw = false;
+    try {
+      validateRecord(badHash);
+    } catch (e) {
+      threw = e instanceof ValidationError;
+    }
+    if (!threw) throw new Error('non-HEX64 content_sha256 was NOT rejected');
+    ok('negative: malformed content_sha256 => FAIL (isolates HEX64)');
+  } catch (e) {
+    fail('negative: malformed content_sha256 => FAIL (isolates HEX64)', e.message);
+  }
+
+  // --- NEGATIVE 8: illegal mode value => FAIL (isolates mode-enum) --------
+  // `mode` is a closed-schema key with a benign non-PII value, so the ONLY guard
+  // left is the MODES enum membership check. Fails iff that check is removed.
+  try {
+    const base = disclose(Buffer.from('x', 'utf8'), 'not-ai', ts);
+    const badMode = { ...base, mode: 'ai-hallucinated' }; // not in MODES
+    let threw = false;
+    try {
+      validateRecord(badMode);
+    } catch (e) {
+      threw = e instanceof ValidationError;
+    }
+    if (!threw) throw new Error('illegal mode value was NOT rejected');
+    ok('negative: illegal mode value => FAIL (isolates mode-enum)');
+  } catch (e) {
+    fail('negative: illegal mode value => FAIL (isolates mode-enum)', e.message);
+  }
+
+  // --- NEGATIVE 9: broken chain prev-link => MISMATCH (isolates verifyChain) -
+  // Each record stays individually valid (prev is a well-formed 64-hex value),
+  // so validateRecord PASSES; the tampered prev simply does not equal the prior
+  // record hash. This isolates the `r.prev_record_sha256 !== prev` link check —
+  // distinct from NEGATIVE 5 which breaks a content hash. No contents passed, so
+  // the content check cannot mask the prev-link failure.
+  try {
+    const reg = new Registry();
+    reg.append(Buffer.from('a', 'utf8'), 'ai-generated', ts);
+    reg.append(Buffer.from('b', 'utf8'), 'ai-assisted', ts);
+    // Re-point the second record's prev to a valid-but-wrong hash (breaks link only).
+    reg._records[1].prev_record_sha256 = 'f'.repeat(64);
+    if (reg.verifyChain() !== 'MISMATCH') throw new Error('expected MISMATCH on broken prev-link');
+    ok('negative: broken chain prev-link => MISMATCH (isolates verifyChain link)');
+  } catch (e) {
+    fail('negative: broken chain prev-link => MISMATCH (isolates verifyChain link)', e.message);
   }
 
   // --- Report -------------------------------------------------------------

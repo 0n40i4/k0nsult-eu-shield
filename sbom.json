@@ -2,15 +2,15 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:d4dc8320-275d-4bd1-8cbb-d1de85e0f4e6",
+  "serialNumber": "urn:uuid:8a3ed9a0-063b-43d8-906b-59109a75e901",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-20T07:59:59.598Z",
+    "timestamp": "2026-07-20T13:35:33.808Z",
     "tools": [
       {
         "vendor": "K0NSULT",
         "name": "sbom.mjs",
-        "version": "1.0.0"
+        "version": "1.1.0"
       }
     ],
     "component": {
@@ -36,16 +36,52 @@
         "value": "all files under root (recursive, excl. .git/node_modules) + node deps"
       },
       {
+        "name": "k0nsult:hash_basis",
+        "value": "lf-normalized text (matches fresh clone with .gitattributes eol=lf); binary raw"
+      },
+      {
         "name": "k0nsult:license",
         "value": "Apache-2.0"
       },
       {
         "name": "k0nsult:stats",
-        "value": "{\"total\":23,\"files_html\":7,\"data_json\":0,\"code_files\":3,\"other_files\":13,\"node_libraries\":0}"
+        "value": "{\"total\":24,\"files_html\":7,\"data_json\":0,\"code_files\":3,\"other_files\":14,\"node_libraries\":0}"
       }
     ]
   },
   "components": [
+    {
+      "type": "file",
+      "bom-ref": "surface:.gitattributes",
+      "name": ".gitattributes",
+      "group": "other",
+      "version": "1.0.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fe3074d71e7f356a7b0e8525c7b249c1bc4e803a72a2d3e29df06335e79ea1c6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "k0nsult:path",
+          "value": ".gitattributes"
+        },
+        {
+          "name": "k0nsult:bytes",
+          "value": "127"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
+          "name": "k0nsult:surface",
+          "value": "open-source"
+        }
+      ]
+    },
     {
       "type": "file",
       "bom-ref": "surface:a11y-check.mjs",
@@ -56,7 +92,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "4ae131e44b2cf6dbb8e23f979febce23824f5141019ddc436081fec038a4d450"
+          "content": "91a479d746469f27d66ea2ba0ed0495eeb0868a5b20e6a42a651316b1438c66c"
         }
       ],
       "properties": [
@@ -66,7 +102,11 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "8715"
+          "value": "8754"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
         },
         {
           "name": "k0nsult:surface",
@@ -84,7 +124,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "e8d73c2187ce0f7433efe63ad572b601dc06552baf5b09f783c6436ee4014b51"
+          "content": "e2e025d339a176debcec2dd3eb352c9a1e7d0561bed3e00a1725ca96bb6e8ec5"
         }
       ],
       "properties": [
@@ -94,7 +134,11 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "24737"
+          "value": "29719"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
         },
         {
           "name": "k0nsult:surface",
@@ -112,7 +156,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "01b69441ce53c17b2f95375ceea992f8e600fc94d2e0a87edfb57bfdb5865532"
+          "content": "1e95589fa4e8b1296564a4b9d612b76c873daaf503c720f42d6ba2f27ba5a2db"
         }
       ],
       "properties": [
@@ -122,7 +166,11 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "2818"
+          "value": "2973"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
         },
         {
           "name": "k0nsult:surface",
@@ -153,6 +201,10 @@
           "value": "4751"
         },
         {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
           "name": "k0nsult:surface",
           "value": "open-source"
         }
@@ -179,6 +231,10 @@
         {
           "name": "k0nsult:bytes",
           "value": "5362"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
         },
         {
           "name": "k0nsult:surface",
@@ -209,6 +265,10 @@
           "value": "1330"
         },
         {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
           "name": "k0nsult:surface",
           "value": "open-source"
         }
@@ -237,6 +297,10 @@
           "value": "5248"
         },
         {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
           "name": "k0nsult:surface",
           "value": "open-source"
         }
@@ -252,7 +316,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "1e64c3a9edf6395ed28de57dbaf273f9083d6477f8908d82aa716b06b56e0d59"
+          "content": "87cce5d4c797e4a46e8b87efd63adc7db2c431cea03b548df361d8d80b2a39bf"
         }
       ],
       "properties": [
@@ -262,7 +326,11 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "32370"
+          "value": "32409"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
         },
         {
           "name": "k0nsult:surface",
@@ -293,6 +361,10 @@
           "value": "6125"
         },
         {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
           "name": "k0nsult:surface",
           "value": "open-source"
         }
@@ -308,7 +380,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "45bdf71c88d92f1c3faeba541e73ef6549ff546291025a97af1c379a3dc409c7"
+          "content": "10b537e467bbc99a2f345e506396b208d02812c3480e7ccd122d66f5b64b719d"
         }
       ],
       "properties": [
@@ -318,7 +390,11 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "3756"
+          "value": "3770"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
         },
         {
           "name": "k0nsult:surface",
@@ -349,6 +425,10 @@
           "value": "11348"
         },
         {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
           "name": "k0nsult:surface",
           "value": "open-source"
         }
@@ -375,6 +455,10 @@
         {
           "name": "k0nsult:bytes",
           "value": "1923"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
         },
         {
           "name": "k0nsult:surface",
@@ -405,6 +489,10 @@
           "value": "16200"
         },
         {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
           "name": "k0nsult:surface",
           "value": "open-source"
         }
@@ -420,7 +508,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "5ee86dd45c9ae69c69b03a6872ba213f5ee7f0e556fc2afc06a4fc67c766454e"
+          "content": "96137ab19811876f8d28e954e99e1078a3f5f269d5df820dfa16e3479a8a04b2"
         }
       ],
       "properties": [
@@ -430,7 +518,11 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "15138"
+          "value": "15522"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
         },
         {
           "name": "k0nsult:surface",
@@ -461,6 +553,10 @@
           "value": "2173"
         },
         {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
           "name": "k0nsult:surface",
           "value": "open-source"
         }
@@ -489,6 +585,10 @@
           "value": "4857"
         },
         {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
           "name": "k0nsult:surface",
           "value": "open-source"
         }
@@ -504,7 +604,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3e2c0f151cab6c2ec068e507730b4205cf4afcaa3270114912e1fbca9cb89546"
+          "content": "da129885aeab1c42655727cce12cfb0475201e57031ddedb478d263d8381b642"
         }
       ],
       "properties": [
@@ -514,7 +614,11 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "35853"
+          "value": "35228"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
         },
         {
           "name": "k0nsult:surface",
@@ -532,7 +636,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "768e07b6d61c46c11d02b7a2f053d675be9aaa1f0317406e4dafd7ae0a53a997"
+          "content": "f25669f0edec0a8e96c3af8808536adfe5f5d860585759001d9a510cf46f80dc"
         }
       ],
       "properties": [
@@ -542,7 +646,11 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "22879"
+          "value": "22672"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
         },
         {
           "name": "k0nsult:surface",
@@ -560,7 +668,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "369c41548f4b03f526ba5373dca1f78a872580fe4668e439b003fcb09e89f23e"
+          "content": "aaa0c58234e08b0b83b9012ebf62059fe26c7d304fa74f52830cbb8c0119a1d3"
         }
       ],
       "properties": [
@@ -570,7 +678,11 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "26258"
+          "value": "25813"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
         },
         {
           "name": "k0nsult:surface",
@@ -588,7 +700,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "9225238a89cd911b32c7d0d8d20e4ca7d79a59a5e88ab978cf1392b2a60422b7"
+          "content": "5e08eb1357678e0a7f48fdf866349aeee091cfd4ec453b35b83061cf46fdc89f"
         }
       ],
       "properties": [
@@ -598,7 +710,11 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "17736"
+          "value": "17499"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
         },
         {
           "name": "k0nsult:surface",
@@ -616,7 +732,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "ddb67f3004c85eef69deab2ce1051fc84b0ba1bb23fa7a7927309937732ef117"
+          "content": "c3956cdeb4fa1acbffb77c3ab5e6d8f5a1f45defd01da13c218fefd8ff21b0a1"
         }
       ],
       "properties": [
@@ -626,7 +742,11 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "20479"
+          "value": "20286"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
         },
         {
           "name": "k0nsult:surface",
@@ -657,6 +777,10 @@
           "value": "15543"
         },
         {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
           "name": "k0nsult:surface",
           "value": "open-source"
         }
@@ -683,6 +807,10 @@
         {
           "name": "k0nsult:bytes",
           "value": "16882"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
         },
         {
           "name": "k0nsult:surface",

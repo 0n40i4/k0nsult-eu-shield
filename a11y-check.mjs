@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
 // a11y-check.mjs — K0NSULT EU-SHIELD
 // Walidator dostepnosci etykiety art.50 AI Act (subset of WCAG 2.0 Level A (NOT full WCAG 2.2 AA — see KNOWN-LIMITATIONS.md)).
 //

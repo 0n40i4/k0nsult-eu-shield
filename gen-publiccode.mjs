@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
 // gen-publiccode.mjs — publiccode.yml + index.json generator (reference implementation)
 // Repo: k0nsult-eu-shield · License: Apache-2.0
 // Implements: osor/PUBLICCODE-GENERATOR-SPEC.md  (publiccode.yml v0.4 + x-k0nsult namespace)

@@ -71,6 +71,8 @@
 **EN (art. 50(4) — AI content):**
 > "This content was generated or modified using AI. Marked pursuant to AI Act art. 50(4). Evidence: `/.well-known/ai-evidence.json`."
 
+> **Uwaga / Note:** Powyższe to **szablon do samodzielnej oceny (self-assessment template)**, a **nie** zaświadczenie zgodności. Wystawienie/hosting tego oznaczenia **nie** jest oceną zgodności prawnej — ocenę zgodności z art. 50 AI Act / EAA przeprowadza podmiot wdrażający (adopter/deployer). Narzędzie *dąży do zgodności / targets compliance*; nie certyfikuje jej.
+
 ### 3.3 Zasady / Rules
 - Badge jest **widoczny w sposób jasny i rozróżnialny**, najpóźniej w chwili pierwszej interakcji (wymóg art. 50 „w sposób jasny i wyraźny").
 - Badge **nie zbiera danych** — brak analytics, brak cookies, brak śledzenia (agents-not-people).

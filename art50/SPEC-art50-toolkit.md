@@ -19,7 +19,9 @@ implementer codes against; the runtime is roadmap.
 - Renders a "this is AI-generated / AI-assisted" badge that is **perceivable to assistive
   technology**: ARIA `role`/`name`/`state`, screen-reader text, keyboard-reachable,
   **non-colour-dependent** (icon + text, not colour alone). Target: **EN 301 549 / WCAG 2.2 AA**.
-- One component then satisfies the AI Act **and** the European Accessibility Act.
+- One component then **targets compliance with** the AI Act **and** the European Accessibility Act.
+  Hosting/emitting this text is **not** a legal conformity assessment — the assessment is
+  performed by the adopting body / deployer.
 
 ### 3. JSON-LD provenance
 - Each disclosure carries a JSON-LD block (`@context` = k0nsult art.50 vocab) so crawlers and
