@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:5c44c3fb-2db4-409e-b396-2da1074aa3a8",
+  "serialNumber": "urn:uuid:e3c88df2-81d1-46c4-9cdd-e33a06dd1129",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-20T16:49:42.343Z",
+    "timestamp": "2026-07-21T16:38:49.238Z",
     "tools": [
       {
         "vendor": "K0NSULT",
@@ -45,7 +45,7 @@
       },
       {
         "name": "k0nsult:stats",
-        "value": "{\"total\":24,\"files_html\":7,\"data_json\":0,\"code_files\":3,\"other_files\":14,\"node_libraries\":0}"
+        "value": "{\"total\":25,\"files_html\":7,\"data_json\":0,\"code_files\":3,\"other_files\":15,\"node_libraries\":0}"
       }
     ]
   },
@@ -71,6 +71,38 @@
         {
           "name": "k0nsult:bytes",
           "value": "127"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
+          "name": "k0nsult:surface",
+          "value": "open-source"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "surface:.github/workflows/verify.yml",
+      "name": "verify.yml",
+      "group": "other",
+      "version": "1.0.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8406b6124728e2d134271756c519ac50ad0f0a76d30bee9960782cb47cc98046"
+        }
+      ],
+      "properties": [
+        {
+          "name": "k0nsult:path",
+          "value": ".github/workflows/verify.yml"
+        },
+        {
+          "name": "k0nsult:bytes",
+          "value": "1546"
         },
         {
           "name": "k0nsult:eol",
