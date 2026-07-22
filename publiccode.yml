@@ -37,14 +37,14 @@ x-k0nsult:
   evidence_reason: 'manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified'
   manifest:
     path: 'sbom.json'
-    hash: 'sha256:04683adb27bdfac6dbbd74b07e5f3fa6b66261cc9ae5cff421f1f10f5f414186'
+    hash: 'sha256:049e681a27218d9ada1ae09b3adf2a3e4c32c7b70537b5d9b508ec86e54e25e6'
     hash_alg: 'sha256'
   sbom:
     format: 'CycloneDX-1.5'
     path: 'sbom.json'
     url: 'https://github.com/0n40i4/k0nsult-eu-shield/blob/master/sbom.json'
-    hash: 'sha256:c13d58b2bddfa775ba72fd0c3bdd3b4e402c47e9dc295ccac4bfe1bed3214ddf'
+    hash: 'sha256:c1e3c9636fc33382ae1d96ab3475854a1697aa612ffc14b9f5981dcc7747cb8c'
   provenance_chain:
-    - manifest_hash: 'sha256:04683adb27bdfac6dbbd74b07e5f3fa6b66261cc9ae5cff421f1f10f5f414186'
-      recorded_at: '2026-07-22T01:38:47.404Z'
+    - manifest_hash: 'sha256:049e681a27218d9ada1ae09b3adf2a3e4c32c7b70537b5d9b508ec86e54e25e6'
+      recorded_at: '2026-07-22T13:44:44.960Z'
       prev: null

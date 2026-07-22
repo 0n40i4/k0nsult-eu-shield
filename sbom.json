@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:7962bb3e-21e8-4440-b4b4-a7f93f814227",
+  "serialNumber": "urn:uuid:38baa968-dd5e-4eab-b4fe-2667749b40e9",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-22T01:38:47.404Z",
+    "timestamp": "2026-07-22T13:44:44.960Z",
     "tools": [
       {
         "vendor": "K0NSULT",
@@ -33,7 +33,7 @@
       },
       {
         "name": "k0nsult:scope",
-        "value": "all files under root (recursive, excl. .git/node_modules) + node deps"
+        "value": "files under root (recursive), excl. .git/node_modules and generator meta-files (publiccode.yml, index.json, *sbom.json — anti-cycle); + node deps"
       },
       {
         "name": "k0nsult:hash_basis",
