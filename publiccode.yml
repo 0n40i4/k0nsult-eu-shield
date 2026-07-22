@@ -3,7 +3,7 @@
 publiccodeYmlVersion: '0.4'
 name: 'k0nsult-eu-shield'
 url: 'https://github.com/0n40i4/k0nsult-eu-shield'
-releaseDate: '2026-07-21'
+releaseDate: '2026-07-22'
 softwareVersion: '1.0.0'
 developmentStatus: 'development'
 softwareType: 'standalone/other'
@@ -37,14 +37,14 @@ x-k0nsult:
   evidence_reason: 'manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified'
   manifest:
     path: 'sbom.json'
-    hash: 'sha256:5031c916514a44ffbd04dd6d756866800e1a79d60d809c484dcb194973d3b79b'
+    hash: 'sha256:04683adb27bdfac6dbbd74b07e5f3fa6b66261cc9ae5cff421f1f10f5f414186'
     hash_alg: 'sha256'
   sbom:
     format: 'CycloneDX-1.5'
     path: 'sbom.json'
     url: 'https://github.com/0n40i4/k0nsult-eu-shield/blob/master/sbom.json'
-    hash: 'sha256:21f10a92be5902fc47fca475fbfa51a8f463b9b1626b3f4adafaf118d7c30004'
+    hash: 'sha256:c13d58b2bddfa775ba72fd0c3bdd3b4e402c47e9dc295ccac4bfe1bed3214ddf'
   provenance_chain:
-    - manifest_hash: 'sha256:5031c916514a44ffbd04dd6d756866800e1a79d60d809c484dcb194973d3b79b'
-      recorded_at: '2026-07-21T16:38:49.238Z'
+    - manifest_hash: 'sha256:04683adb27bdfac6dbbd74b07e5f3fa6b66261cc9ae5cff421f1f10f5f414186'
+      recorded_at: '2026-07-22T01:38:47.404Z'
       prev: null

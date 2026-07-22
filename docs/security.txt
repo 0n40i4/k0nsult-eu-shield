@@ -1,9 +1,13 @@
 # k0nsult-eu-shield — security.txt (RFC 9116)
 #
 # ACTIVE. Primary channel = GitHub private security advisory (link below), which is
-# live for this repository. Operator TODO (No Password Custody — key held off-tool):
-#   - PGP-clearsign this file and publish the signature,
-#   - refresh Expires before it lapses.
+# live for this repository.
+#
+# This file is the repository-scoped copy. The CANONICAL, PGP-clearsigned file is
+# served at https://k0nsult.cloud/.well-known/security.txt — verify it against the
+# public key below. Per RFC 9116 §2.3 the Canonical URI is authoritative; this copy
+# is unsigned by design, because the signing key is held off-tool (No Password
+# Custody) and no tool in this repository ever signs.
 #
 # Serve this file at:  /.well-known/security.txt   (and, if needed, /security.txt)
 # Serve over HTTPS.  Scope note: this covers the OPEN-COMMONS surfaces in this
@@ -17,10 +21,12 @@ Contact: mailto:security@k0nsult.cloud
 # Refresh before this date. Keep it under a year per RFC 9116.
 Expires: 2027-01-01T00:00:00.000Z
 
-Encryption: https://k0nsult.cloud/.well-known/pgp-key.txt
+Encryption: https://k0nsult.cloud/.well-known/pgp-key.asc
 Preferred-Languages: pl, en
 Canonical: https://k0nsult.cloud/.well-known/security.txt
-Policy: https://github.com/0n40i4/k0nsult-eu-shield/blob/main/SECURITY.md
-Acknowledgments: https://github.com/0n40i4/k0nsult-eu-shield/blob/main/BUG-BOUNTY.md#hall-of-reputation
+Policy: https://github.com/0n40i4/k0nsult-eu-shield/blob/master/SECURITY.md
+Acknowledgments: https://github.com/0n40i4/k0nsult-eu-shield/blob/master/BUG-BOUNTY.md#hall-of-reputation
 
-# Reward is SOULBOUND REPUTATION — not money, not crypto. See BUG-BOUNTY.md.
+# Reward is REPUTATION, recorded in an append-only log — not money, not crypto.
+# The log has no transfer primitive; see k0nsult-chain/KNOWN-LIMITATIONS.md for what
+# that does and does not guarantee. See BUG-BOUNTY.md.
