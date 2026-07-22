@@ -457,6 +457,62 @@ function runSelftest() {
     fail('negative: nested PII key under allowed key => FAIL (isolates FORBIDDEN_PII_KEYS)', e.message);
   }
 
+  // --- NEGATIVE 2iii: H8 length-cap ISOLATION (mutation-proven) -----------
+  // A benign value (pure 'a' run) LONGER than MAX_VALUE_LEN, placed in `id` (an
+  // allowed, value-scanned key). It carries NO email/PESEL/phone shape, so the
+  // EMAIL/PESEL/PHONE scans never fire; every other structural check passes
+  // (non-empty id, default did:k0nsult model_ref, valid ts, signature:null). The
+  // ONLY guard that can reject it is the H8 length cap (str.length>MAX_VALUE_LEN).
+  // Flip that cap to `if(false)` and disclose returns a record (no throw) => this
+  // vector fails iff the cap is removed. Isolates H8.
+  try {
+    const oversized = 'a'.repeat(MAX_VALUE_LEN + 1); // benign, non-PII-shaped
+    let threw = false;
+    let msg = '';
+    try {
+      disclose(Buffer.from('x', 'utf8'), 'not-ai', ts, { id: oversized });
+    } catch (e) {
+      threw = e instanceof ValidationError;
+      msg = e.message;
+    }
+    if (!threw) throw new Error('oversized benign value was NOT rejected (H8 cap not enforced)');
+    if (!/oversized value/.test(msg)) throw new Error(`rejected, but not by the H8 cap: ${msg}`);
+    ok('negative: oversized benign value => FAIL (isolates H8 length-cap)');
+  } catch (e) {
+    fail('negative: oversized benign value => FAIL (isolates H8 length-cap)', e.message);
+  }
+
+  // --- NEGATIVE 2iv: H7 recursion-depth ISOLATION (mutation-proven) -------
+  // A record nested DEEPER than MAX_DEPTH (250 array levels) under an allowed key
+  // (model_ref). Arrays carry no keys, so no forbidden-PII-key ever fires; the
+  // innermost leaf is a benign non-PII string, so the value scan never fires; the
+  // top-level key is allowed, so closed-schema passes. We call assertNoPII
+  // directly (validateRecord's later format checks would independently reject a
+  // non-string model_ref and mask the isolation). The ONLY guard that can reject
+  // this is the H7 depth bound (depth>MAX_DEPTH). Flip it to `if(false)` and the
+  // walk completes without throwing => this vector fails iff H7 is removed. The
+  // 250 levels stay well within the JS call stack, so guard-off genuinely does
+  // NOT throw (no incidental RangeError). Isolates H7.
+  try {
+    let deep = 'benign-leaf'; // non-PII-shaped
+    for (let i = 0; i < 250; i++) deep = [deep]; // 250 nested array levels > MAX_DEPTH(200)
+    const base = disclose(Buffer.from('x', 'utf8'), 'not-ai', ts);
+    const overDeep = { ...base, model_ref: deep };
+    let threw = false;
+    let msg = '';
+    try {
+      assertNoPII(overDeep);
+    } catch (e) {
+      threw = e instanceof ValidationError;
+      msg = e.message;
+    }
+    if (!threw) throw new Error('over-deep record was NOT rejected (H7 depth bound not enforced)');
+    if (!/MAX_DEPTH/.test(msg)) throw new Error(`rejected, but not by the H7 depth bound: ${msg}`);
+    ok('negative: over-deep nesting => FAIL (isolates H7 recursion-depth)');
+  } catch (e) {
+    fail('negative: over-deep nesting => FAIL (isolates H7 recursion-depth)', e.message);
+  }
+
   // --- NEGATIVE 3: deeply nested PII => FAIL ------------------------------
   try {
     const base = disclose(Buffer.from('y', 'utf8'), 'not-ai', ts);

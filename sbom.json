@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:38baa968-dd5e-4eab-b4fe-2667749b40e9",
+  "serialNumber": "urn:uuid:253b3ecc-8280-430f-b271-cdf22ced320f",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-22T13:44:44.960Z",
+    "timestamp": "2026-07-22T13:50:47.309Z",
     "tools": [
       {
         "vendor": "K0NSULT",
@@ -156,7 +156,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "e2e025d339a176debcec2dd3eb352c9a1e7d0561bed3e00a1725ca96bb6e8ec5"
+          "content": "e09f7d5a90b9cfd4916fc7dec46b3fcf1a899134e852682bdc767961378580ac"
         }
       ],
       "properties": [
@@ -166,7 +166,7 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "29719"
+          "value": "32715"
         },
         {
           "name": "k0nsult:eol",
