@@ -127,6 +127,31 @@ x-k0nsult:
 
 **Reguła kompletności:** jeśli `x-k0nsult.evidence_class` = `DOWOD`, to `manifest.hash` **oraz** `sbom.hash` MUSZĄ być obecne i niepuste. Naruszenie = błąd walidacji (§7), generator zawiesza wpis i degraduje do `GAP`.
 
+### 4.1.1 Pole `x-k0nsult.status` (poziom ekspozycji/dowodu, NIE dojrzałość kodu)
+
+Nowe wymagane pole obok `evidence_class`. Odróżnij je jawnie od `developmentStatus` standardu `publiccode.yml` (`concept|development|beta|stable|obsolete`) — `developmentStatus` opisuje **dojrzałość kodu**, `x-k0nsult.status` opisuje **poziom ekspozycji i dowodu produkcyjnego** (czy coś faktycznie działa publicznie, dla kogo, z jakim dowodem). Te dwie osie są niezależne: repo może być `developmentStatus: stable` i jednocześnie `x-k0nsult.status: ROADMAP` (kod dojrzały, zero wdrożenia).
+
+**Zamknięta enumeracja** (kanoniczna, operator 2026-08-02 — `02_ZASADY_ROJU.md` §R9; nadrzędna wobec każdej innej listy statusów używanej w dokumentach roboczych tego repo):
+
+| Wartość | Semantyka |
+|---|---|
+| `REPO_ONLY` | kod/dokument istnieje w repo, zero wdrożenia gdziekolwiek |
+| `DEPLOYED_UNVERIFIED` | coś wdrożono, ale nikt niezależnie nie zweryfikował działania |
+| `CONTROLLED_TEST` | działa w środowisku testowym pod kontrolą operatora |
+| `CONTROLLED_POC` | proof-of-concept, dostęp kontrolowany, nie publiczny |
+| `CONTROLLED_RESEARCH` | warstwa badawcza/metodologiczna, kontrolowany dostęp |
+| `PUBLIC_TESTNET` | publicznie dostępne, ale jawnie oznaczone jako testnet/niestabilne |
+| `PUBLIC_LIVE` | publicznie dostępne, produkcyjne, z niezależnym dowodem działania |
+| `GATED` | dostęp/aktywacja zależy od zewnętrznego warunku (np. werdykt, ACK) |
+| `DEGRADED` | wcześniej działające, obecnie ograniczone/częściowo niesprawne |
+| `UNAVAILABLE` | wcześniej działające, obecnie niedostępne |
+| `ROADMAP` | zaplanowane, nic nie działa dziś |
+| `SUPERSEDED` | zastąpione przez inny moduł/wersję |
+
+**Reguła:** brak pola `x-k0nsult.status` = **GAP**, nigdy wartość domyślna. Generator (§9, OSS-0-02) MUSI odmówić emisji `publiccode.yml` bez jawnie podanego statusu (`InputError`), tak samo jak już odmawia bez `evidence_class` ważnego.
+
+**Nota o rozbieżności:** wcześniejsza wersja robocza tego zadania (S02_OSS_SATELITY.md, mikrotaski OSS-1-01..11) proponowała węższy, sześcioelementowy zestaw (`CONTROLLED_RESEARCH|PUBLIC_TESTNET|CONTROLLED_POC|RESEARCH_LAYER|ROADMAP|GATED`) zawierający wartość `RESEARCH_LAYER`, której NIE MA w kanonicznej enumeracji operatora. Ten SPEC przyjmuje wyłącznie 12-elementową enumerację `02_ZASADY_ROJU.md` §R9 jako wiążącą; `RESEARCH_LAYER` nie jest poprawną wartością i nie powinien się pojawić w żadnym `publiccode.yml`. Nadanie konkretnych wartości per-repo (Fala 1) pozostaje `WYMAGA_ACK: TAK` i nie jest przedmiotem tego SPEC-u.
+
 ### 4.2 `index.json` (zagregowany)
 
 JSON Schema wyjścia (Draft 2020-12), składniowo poprawny:
