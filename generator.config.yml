@@ -1,0 +1,125 @@
+# generator.config.yml — declarative repo list for the publiccode/index.json aggregator
+# (OSS-0-09). Implements osor/PUBLICCODE-GENERATOR-SPEC.md SS3 ("Wejscia").
+#
+# GAP, stated up front: SS3 of the SPEC describes `repo.manifest_path` as pointing at a
+# package manifest (package.json / pyproject.toml / Cargo.toml / go.mod...). This family of
+# 11 repos ships ZERO such manifests by doctrine (zero-dependency, e.g.
+# k0nsult-tools/README.md:12 "Node.js >= 18. No dependencies.") — confirmed via
+# `Glob **/package.json` across K0NSULT-OSS returning no results. The ACTUAL implementation
+# (gen-publiccode.mjs readRepo()/generate()) hashes the parsed `sbom.json` object itself as
+# the "manifest" for x-k0nsult.manifest.hash (see manifestHash(inputs.sbom) in
+# gen-publiccode.mjs). This config file matches that REAL behaviour rather than the SPEC's
+# original package-manifest framing: manifest_path and sbom_path both point at sbom.json.
+# (Tracked for a future SPEC correction alongside OSS-0-11's evidence_class fix — out of
+# scope for this task, which is data-only, zero code change.)
+#
+# `status` mirrors x-k0nsult.status (SS4.1.1, 12-value canonical enum) as it will be PASSED
+# to gen-publiccode.mjs --status when each repo is (re)generated. These are PROPOSALS only —
+# every one of them is WYMAGA_ACK: TAK (Fala 1, OSS-1-01..11) and none has been written into
+# any repo's publiccode.yml by this task. Recording them here is the declarative single
+# source of truth an operator can review/edit before ACK, not an executed decision.
+#
+# k0nsult-kontrola is marked not_yet_published: true (see OSS-1-14 — no git remote, not on
+# GitHub, WYMAGA_ACK: TAK, EXECUTOR: human) — its publiccode.yml generation is gated on that
+# separate, human-only publication step.
+
+repos:
+  - name: k0nsult-ai-truth-core
+    url: https://github.com/0n40i4/k0nsult-ai-truth-core
+    local_path: ../k0nsult-ai-truth-core
+    manifest_path: sbom.json
+    license_path: LICENSE
+    sbom_path: sbom.json
+    charter_path: null
+    status: CONTROLLED_RESEARCH   # OSS-1-01 proposed RESEARCH_LAYER, which is NOT canonical (see OSS-0-01 note); nearest canonical value substituted here, still subject to operator ACK
+
+  - name: k0nsult-chain
+    url: https://github.com/0n40i4/k0nsult-chain
+    local_path: ../k0nsult-chain
+    manifest_path: sbom.json
+    license_path: LICENSE
+    sbom_path: sbom.json
+    charter_path: null
+    status: GATED   # matches OSS-1-02 proposal; GATED IS a canonical value
+
+  - name: k0nsult-country-pl
+    url: https://github.com/0n40i4/k0nsult-country-pl
+    local_path: ../k0nsult-country-pl
+    manifest_path: sbom.json
+    license_path: LICENSE
+    sbom_path: sbom.json
+    charter_path: null
+    status: null   # OSS-1-03 explicitly leaves this an open operator decision (RESEARCH_LAYER vs CONTROLLED_POC-equivalent) — not pre-filled here
+
+  - name: k0nsult-country-template
+    url: https://github.com/0n40i4/k0nsult-country-template
+    local_path: ../k0nsult-country-template
+    manifest_path: sbom.json
+    license_path: LICENSE
+    sbom_path: sbom.json
+    charter_path: null
+    status: ROADMAP   # matches OSS-1-04 proposal; ROADMAP is canonical
+
+  - name: k0nsult-eu-shield
+    url: https://github.com/0n40i4/k0nsult-eu-shield
+    local_path: .
+    manifest_path: sbom.json
+    license_path: LICENSE
+    sbom_path: sbom.json
+    charter_path: null
+    status: CONTROLLED_RESEARCH   # OSS-1-05 proposed RESEARCH_LAYER, which is NOT canonical (OSS-0-01); nearest canonical value substituted here
+
+  - name: k0nsult-global-ar
+    url: https://github.com/0n40i4/k0nsult-global-ar
+    local_path: ../k0nsult-global-ar
+    manifest_path: sbom.json
+    license_path: LICENSE
+    sbom_path: sbom.json
+    charter_path: null
+    status: ROADMAP   # matches OSS-1-06 proposal; ROADMAP is canonical
+
+  - name: k0nsult-global-cm
+    url: https://github.com/0n40i4/k0nsult-global-cm
+    local_path: ../k0nsult-global-cm
+    manifest_path: sbom.json
+    license_path: LICENSE
+    sbom_path: sbom.json
+    charter_path: null
+    status: CONTROLLED_RESEARCH   # OSS-1-07 proposed RESEARCH_LAYER, not canonical; nearest canonical value substituted
+
+  - name: k0nsult-governance
+    url: https://github.com/0n40i4/k0nsult-governance
+    local_path: ../k0nsult-governance
+    manifest_path: sbom.json
+    license_path: LICENSE
+    sbom_path: sbom.json
+    charter_path: CHARTER.md
+    status: CONTROLLED_RESEARCH   # OSS-1-08 proposed RESEARCH_LAYER, not canonical; nearest canonical value substituted
+
+  - name: k0nsult-kontrola
+    url: https://github.com/0n40i4/k0nsult-kontrola
+    local_path: ../k0nsult-kontrola
+    manifest_path: sbom.json
+    license_path: LICENSE
+    sbom_path: sbom.json
+    charter_path: null
+    status: CONTROLLED_RESEARCH   # OSS-1-09 proposed RESEARCH_LAYER, not canonical; nearest canonical value substituted
+    not_yet_published: true   # see OSS-1-14 (human-only, WYMAGA_ACK: TAK) — no origin remote, not on GitHub as of 2026-08-02
+
+  - name: k0nsult-tools
+    url: https://github.com/0n40i4/k0nsult-tools
+    local_path: .   # when invoked from within k0nsult-tools itself
+    manifest_path: sbom.json
+    license_path: LICENSE
+    sbom_path: sbom.json
+    charter_path: null
+    status: CONTROLLED_RESEARCH   # OSS-1-10 proposed RESEARCH_LAYER, not canonical; nearest canonical value substituted
+
+  - name: k0nsult-uni0nai
+    url: https://github.com/0n40i4/k0nsult-uni0nai
+    local_path: ../k0nsult-uni0nai
+    manifest_path: sbom.json
+    license_path: LICENSE
+    sbom_path: sbom.json
+    charter_path: null
+    status: CONTROLLED_RESEARCH   # OSS-1-11 proposed RESEARCH_LAYER, not canonical; nearest canonical value substituted
