@@ -522,6 +522,148 @@ export function verifyPubliccode(root, outPath) {
   return { ok: true };
 }
 
+// ---------------------------------------------------------------------------
+// --config / --emit-index (OSS-0-10): iterate generator.config.yml (OSS-0-09)
+// and emit ONE aggregated index.json (SPEC SS4.2). Read-only wrt every repo
+// it visits — never writes publiccode.yml into a sibling repo, only reads
+// LICENSE/README/sbom.json from it (same contract as --root elsewhere in
+// this file). Offline, deterministic.
+//
+// generator.config.yml is a hand-authored config file (not this tool's own
+// generated output), so it uses bare/unquoted scalars and trailing `#`
+// comments — a different shape than the single-quoted, comment-free YAML
+// this tool itself emits. parseConfigYaml() is scoped to that shape only.
+// ---------------------------------------------------------------------------
+
+function stripTrailingComment(line) {
+  // A " #" (space then hash) outside of a quoted string starts a trailing
+  // comment. This config's values never contain "#", so a plain search is
+  // sufficient and avoids a false-positive on URLs (which use "://", not "#").
+  const i = line.indexOf(' #');
+  return i === -1 ? line : line.slice(0, i);
+}
+
+export function parseConfigYaml(text) {
+  const raw = String(text).split(/\r?\n/);
+  const lines = [];
+  for (const rawLine of raw) {
+    const noComment = /^\s*#/.test(rawLine) ? '' : stripTrailingComment(rawLine);
+    if (noComment.trim() === '') continue;
+    const indent = noComment.match(/^ */)[0].length;
+    lines.push({ indent, text: noComment.slice(indent).trimEnd() });
+  }
+  let pos = 0;
+
+  function parseScalar(s) {
+    const t = s.trim();
+    if (t === '' || t === 'null' || t === '~') return null;
+    if (t === 'true') return true;
+    if (t === 'false') return false;
+    const q = /^'(.*)'$/.exec(t) || /^"(.*)"$/.exec(t);
+    if (q) return q[1];
+    return t; // bare scalar (URLs, names, enum values)
+  }
+
+  function parseKV(line) {
+    const i = line.indexOf(':');
+    if (i === -1) return null;
+    return { key: line.slice(0, i).trim(), rest: line.slice(i + 1).trim() };
+  }
+
+  function parseValue(indent) {
+    if (pos >= lines.length || lines[pos].indent < indent) return null;
+    return lines[pos].text.startsWith('- ') ? parseList(indent) : parseMap(indent);
+  }
+
+  function parseMap(indent) {
+    const obj = {};
+    while (pos < lines.length && lines[pos].indent === indent && !lines[pos].text.startsWith('- ')) {
+      const kv = parseKV(lines[pos].text);
+      pos++;
+      if (!kv) continue;
+      obj[kv.key] = kv.rest === ''
+        ? ((pos < lines.length && lines[pos].indent > indent) ? parseValue(lines[pos].indent) : null)
+        : parseScalar(kv.rest);
+    }
+    return obj;
+  }
+
+  function parseList(indent) {
+    const arr = [];
+    while (pos < lines.length && lines[pos].indent === indent && lines[pos].text.startsWith('- ')) {
+      const rest = lines[pos].text.slice(2);
+      pos++;
+      const kv = parseKV(rest);
+      if (!kv) { arr.push(parseScalar(rest)); continue; }
+      const item = {};
+      item[kv.key] = kv.rest === ''
+        ? ((pos < lines.length && lines[pos].indent > indent) ? parseValue(lines[pos].indent) : null)
+        : parseScalar(kv.rest);
+      while (pos < lines.length && lines[pos].indent === indent + 2 && !lines[pos].text.startsWith('- ')) {
+        const kv2 = parseKV(lines[pos].text);
+        pos++;
+        if (!kv2) continue;
+        item[kv2.key] = kv2.rest === ''
+          ? ((pos < lines.length && lines[pos].indent > indent + 2) ? parseValue(lines[pos].indent) : null)
+          : parseScalar(kv2.rest);
+      }
+      arr.push(item);
+    }
+    return arr;
+  }
+
+  return parseMap(0);
+}
+
+// Build one index.json entry for a repo listed in generator.config.yml.
+// NEVER throws for an unprovable/undecided repo — degrades to an honest GAP
+// entry instead, so one missing decision does not abort the whole run
+// (claim <= proof applies to the AGGREGATOR too: an index that silently
+// drops a repo it could not process would itself be an overclaim by omission).
+export function buildConfigEntry(repoCfg, configDir) {
+  const url = repoCfg.url;
+  if (repoCfg.not_yet_published === true) {
+    return {
+      name: repoCfg.name,
+      url,
+      publiccodeUrl: undefined,
+      status: 'REPO_ONLY',
+      evidenceClass: 'GAP',
+      evidenceReason: 'not yet published to GitHub — publication is human-gated (see OSS-1-14)',
+      sbom: { present: false },
+      not_published: true,
+      doctrine: { hiddenEngine: true, agentsNotPeople: true, chainIsTrustLayer: true, passwordCustody: 'none' },
+    };
+  }
+  if (!repoCfg.status) {
+    return {
+      name: repoCfg.name,
+      url,
+      publiccodeUrl: `${url}/blob/main/publiccode.yml`,
+      status: undefined,
+      evidenceClass: 'GAP',
+      evidenceReason: 'x-k0nsult.status not yet decided by the operator (WYMAGA_ACK: TAK, see the matching Fala 1 task)',
+      sbom: { present: false },
+      doctrine: { hiddenEngine: true, agentsNotPeople: true, chainIsTrustLayer: true, passwordCustody: 'none' },
+    };
+  }
+  const root = path.resolve(configDir, repoCfg.local_path || '.');
+  const inputs = readRepo(root);
+  const { entry } = generate(inputs, { repo: repoCfg.name, url, status: repoCfg.status });
+  return entry;
+}
+
+export function emitIndex(configPath, outPath) {
+  const configDir = path.dirname(path.resolve(configPath));
+  const config = parseConfigYaml(fs.readFileSync(configPath, 'utf8'));
+  const repos = Array.isArray(config.repos) ? config.repos : [];
+  if (repos.length === 0) throw new InputError(`generator.config.yml at ${configPath} has no repos: [...] entries`);
+  const entries = repos.map((r) => buildConfigEntry(r, configDir));
+  const index = buildIndex(entries);
+  fs.writeFileSync(outPath, JSON.stringify(index, null, 2) + '\n');
+  return index;
+}
+
 // Build (or merge into) the aggregated index.json wrapper.
 export function buildIndex(entries, generatedAt) {
   return {
@@ -763,6 +905,82 @@ function runSelftest() {
       ok('negative: --verify with no existing publiccode.yml => ok=false, clear reason');
     } catch (e) { fail('negative: --verify with no existing publiccode.yml => ok=false, clear reason', e.message); }
 
+    // --- POSITIVE 4: parseConfigYaml handles bare scalars + trailing comments -
+    try {
+      const cfgText = [
+        'repos:',
+        '  - name: repo-a',
+        '    url: https://github.com/0n40i4/repo-a',
+        '    local_path: .',
+        '    status: GATED   # trailing comment, must be stripped',
+        '    not_yet_published: true',
+        '  - name: repo-b',
+        '    url: https://github.com/0n40i4/repo-b',
+        '    local_path: ../repo-b',
+        '    status: null',
+      ].join('\n');
+      const cfg = parseConfigYaml(cfgText);
+      if (!Array.isArray(cfg.repos) || cfg.repos.length !== 2) throw new Error('expected 2 repo entries');
+      if (cfg.repos[0].status !== 'GATED') throw new Error(`trailing comment not stripped: got status=${JSON.stringify(cfg.repos[0].status)}`);
+      if (cfg.repos[0].not_yet_published !== true) throw new Error('bare boolean "true" not parsed');
+      if (cfg.repos[1].status !== null) throw new Error('bare "null" not parsed as null');
+      if (cfg.repos[1].url !== 'https://github.com/0n40i4/repo-b') throw new Error('bare URL scalar mangled');
+      ok('positive: parseConfigYaml strips trailing comments and parses bare scalars');
+    } catch (e) { fail('positive: parseConfigYaml strips trailing comments and parses bare scalars', e.message); }
+
+    // --- POSITIVE 5: emitIndex end-to-end over a 3-repo fixture config --------
+    // (1 normal DOWOD-capable repo, 1 not_yet_published, 1 status:null) proves
+    // the aggregator degrades gracefully instead of aborting on one bad repo.
+    try {
+      const base = makeTmpDir(); dirs.push(base);
+      const repoDir = path.join(base, 'repo-ok');
+      fs.mkdirSync(repoDir);
+      fs.writeFileSync(path.join(repoDir, 'LICENSE'), FIXTURE_LICENSE);
+      fs.writeFileSync(path.join(repoDir, 'sbom.json'), JSON.stringify(fixtureSbom(), null, 2));
+      fs.writeFileSync(path.join(repoDir, 'README.md'), '# repo-ok\n\nFixture.\n');
+
+      const cfgPath = path.join(base, 'generator.config.yml');
+      fs.writeFileSync(cfgPath, [
+        'repos:',
+        '  - name: repo-ok',
+        '    url: https://github.com/0n40i4/repo-ok',
+        '    local_path: repo-ok',
+        '    status: CONTROLLED_POC',
+        '  - name: repo-unpublished',
+        '    url: https://github.com/0n40i4/repo-unpublished',
+        '    local_path: does-not-exist',
+        '    status: RESEARCH_LAYER',
+        '    not_yet_published: true',
+        '  - name: repo-undecided',
+        '    url: https://github.com/0n40i4/repo-undecided',
+        '    local_path: does-not-exist',
+        '    status: null',
+      ].join('\n'));
+
+      const outPath = path.join(base, 'index.json');
+      const index = emitIndex(cfgPath, outPath);
+      if (index.repos.length !== 3) throw new Error(`expected 3 entries, got ${index.repos.length}`);
+      if (index.repos[0].evidenceClass !== 'DOWOD') throw new Error('repo-ok should be DOWOD');
+      if (index.repos[1].evidenceClass !== 'GAP' || index.repos[1].not_published !== true) throw new Error('repo-unpublished should be GAP + not_published:true');
+      if (index.repos[2].evidenceClass !== 'GAP') throw new Error('repo-undecided (status:null) should be GAP');
+      const written = JSON.parse(fs.readFileSync(outPath, 'utf8'));
+      if (!Array.isArray(written.repos) || written.repos.length !== 3) throw new Error('index.json on disk does not match in-memory result');
+      if (written.indexVersion !== '1.0') throw new Error('indexVersion missing/wrong on disk');
+      ok('positive: emitIndex aggregates 3 repos (1 DOWOD, 2 honest GAP), writes valid index.json');
+    } catch (e) { fail('positive: emitIndex aggregates 3 repos (1 DOWOD, 2 honest GAP), writes valid index.json', e.message); }
+
+    // --- NEGATIVE 8: --emit-index with an empty repos: list => InputError -----
+    try {
+      const base = makeTmpDir(); dirs.push(base);
+      const cfgPath = path.join(base, 'generator.config.yml');
+      fs.writeFileSync(cfgPath, 'repos: []\n');
+      let threw = false;
+      try { emitIndex(cfgPath, path.join(base, 'index.json')); }
+      catch (e) { threw = e instanceof InputError; }
+      if (!threw) throw new Error('empty repos: list was NOT rejected');
+      ok('negative: emitIndex with an empty repos: list => InputError');
+    } catch (e) { fail('negative: emitIndex with an empty repos: list => InputError', e.message); }
+
     // --- NEGATIVE 7: missing --root / repo => InputError ----------------------
     try {
       let threw = false;
@@ -800,6 +1018,11 @@ const HELP = `gen-publiccode.mjs — publiccode.yml + index.json generator (${SP
   node gen-publiccode.mjs --root <repoDir> --verify [--out publiccode.yml]
                           regenerate in-memory from --root and diff byte-for-byte
                           against the existing file; exit 1 on drift, no write.
+  node gen-publiccode.mjs --config generator.config.yml --emit-index --out index.json
+                          iterate every repo in the config (OSS-0-09) and emit ONE
+                          aggregated index.json (SPEC SS4.2). Read-only wrt every
+                          repo visited. Undecided/unpublished repos degrade to an
+                          honest GAP entry instead of aborting the whole run.
   node gen-publiccode.mjs --selftest    built-in fixture (positive + NEGATIVE), exit 0/1
   node gen-publiccode.mjs --help
 
@@ -814,7 +1037,7 @@ function parseArgs(args) {
   const o = {};
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
-    if (a === '--stdout' || a === '--verify') o[a.slice(2)] = true;
+    if (a === '--stdout' || a === '--verify' || a === '--emit-index') o[a.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = true;
     else if (a.startsWith('--')) { o[a.slice(2)] = args[i + 1]; i++; }
   }
   return o;
@@ -830,6 +1053,14 @@ function main(argv) {
 
   const o = parseArgs(args);
   try {
+    if (o.emitIndex) {
+      if (!o.config) throw new InputError('--config <generator.config.yml> is required with --emit-index');
+      const outPath = o.out || 'index.json';
+      const index = emitIndex(o.config, outPath);
+      process.stdout.write(`wrote ${outPath} (${index.repos.length} repo(s))\n`);
+      process.exit(0);
+    }
+
     if (!o.root) throw new InputError('--root <repoDir> is required');
 
     if (o.verify) {

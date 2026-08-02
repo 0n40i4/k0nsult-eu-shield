@@ -1,0 +1,233 @@
+{
+  "indexVersion": "1.0",
+  "generatedAt": "2026-08-02T18:22:46.365Z",
+  "generator": {
+    "name": "publiccode-generator",
+    "version": "0.1.0",
+    "specRef": "osor/PUBLICCODE-GENERATOR-SPEC.md"
+  },
+  "repos": [
+    {
+      "name": "k0nsult-ai-truth-core",
+      "url": "https://github.com/0n40i4/k0nsult-ai-truth-core",
+      "publiccodeUrl": "https://github.com/0n40i4/k0nsult-ai-truth-core/blob/main/publiccode.yml",
+      "status": "CONTROLLED_RESEARCH",
+      "evidenceClass": "DOWOD",
+      "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
+      "manifestHash": "sha256:70ebb84111c7fd9e32eec18fa495850f18501da4bc6724709e21b2e0239938b2",
+      "sbom": {
+        "present": true,
+        "format": "CycloneDX-1.5",
+        "url": "https://github.com/0n40i4/k0nsult-ai-truth-core/blob/main/sbom.json",
+        "hash": "sha256:9dea2c7ef89c166b912f2bdd9e825375fb4b8a4a943c2cfec08a81799ba2adad"
+      },
+      "doctrine": {
+        "hiddenEngine": true,
+        "agentsNotPeople": true,
+        "chainIsTrustLayer": true,
+        "passwordCustody": "none"
+      }
+    },
+    {
+      "name": "k0nsult-chain",
+      "url": "https://github.com/0n40i4/k0nsult-chain",
+      "publiccodeUrl": "https://github.com/0n40i4/k0nsult-chain/blob/main/publiccode.yml",
+      "status": "GATED",
+      "evidenceClass": "DOWOD",
+      "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
+      "manifestHash": "sha256:6af19c0fab27b38a7e3eacf30fb667af2e32266ab18f3cb5316556e77126a70c",
+      "sbom": {
+        "present": true,
+        "format": "CycloneDX-1.5",
+        "url": "https://github.com/0n40i4/k0nsult-chain/blob/main/sbom.json",
+        "hash": "sha256:bafe4bf2e21b7da776404ef1760a357e7fae3ba6bffc3184ee109af54d6b23f4"
+      },
+      "doctrine": {
+        "hiddenEngine": true,
+        "agentsNotPeople": true,
+        "chainIsTrustLayer": true,
+        "passwordCustody": "none"
+      }
+    },
+    {
+      "name": "k0nsult-country-pl",
+      "url": "https://github.com/0n40i4/k0nsult-country-pl",
+      "publiccodeUrl": "https://github.com/0n40i4/k0nsult-country-pl/blob/main/publiccode.yml",
+      "evidenceClass": "GAP",
+      "evidenceReason": "x-k0nsult.status not yet decided by the operator (WYMAGA_ACK: TAK, see the matching Fala 1 task)",
+      "sbom": {
+        "present": false
+      },
+      "doctrine": {
+        "hiddenEngine": true,
+        "agentsNotPeople": true,
+        "chainIsTrustLayer": true,
+        "passwordCustody": "none"
+      }
+    },
+    {
+      "name": "k0nsult-country-template",
+      "url": "https://github.com/0n40i4/k0nsult-country-template",
+      "publiccodeUrl": "https://github.com/0n40i4/k0nsult-country-template/blob/main/publiccode.yml",
+      "status": "ROADMAP",
+      "evidenceClass": "DOWOD",
+      "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
+      "manifestHash": "sha256:8a6c2b05c2dffcdeeb1cb41c9ba332dd2d70ca17fd7b48950181e5118599989d",
+      "sbom": {
+        "present": true,
+        "format": "CycloneDX-1.5",
+        "url": "https://github.com/0n40i4/k0nsult-country-template/blob/main/sbom.json",
+        "hash": "sha256:e91d8a1ca54c793370b4bc481d4258fdaeb4b446791ec56061fc958cf57f5c47"
+      },
+      "doctrine": {
+        "hiddenEngine": true,
+        "agentsNotPeople": true,
+        "chainIsTrustLayer": true,
+        "passwordCustody": "none"
+      }
+    },
+    {
+      "name": "k0nsult-eu-shield",
+      "url": "https://github.com/0n40i4/k0nsult-eu-shield",
+      "publiccodeUrl": "https://github.com/0n40i4/k0nsult-eu-shield/blob/main/publiccode.yml",
+      "status": "CONTROLLED_RESEARCH",
+      "evidenceClass": "DOWOD",
+      "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
+      "manifestHash": "sha256:5031c916514a44ffbd04dd6d756866800e1a79d60d809c484dcb194973d3b79b",
+      "sbom": {
+        "present": true,
+        "format": "CycloneDX-1.5",
+        "url": "https://github.com/0n40i4/k0nsult-eu-shield/blob/main/sbom.json",
+        "hash": "sha256:21f10a92be5902fc47fca475fbfa51a8f463b9b1626b3f4adafaf118d7c30004"
+      },
+      "doctrine": {
+        "hiddenEngine": true,
+        "agentsNotPeople": true,
+        "chainIsTrustLayer": true,
+        "passwordCustody": "none"
+      }
+    },
+    {
+      "name": "k0nsult-global-ar",
+      "url": "https://github.com/0n40i4/k0nsult-global-ar",
+      "publiccodeUrl": "https://github.com/0n40i4/k0nsult-global-ar/blob/main/publiccode.yml",
+      "status": "ROADMAP",
+      "evidenceClass": "DOWOD",
+      "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
+      "manifestHash": "sha256:38d2f69fb755173ceee4769559d9af8ce1759636f925f4c8edf971099f3298c7",
+      "sbom": {
+        "present": true,
+        "format": "CycloneDX-1.5",
+        "url": "https://github.com/0n40i4/k0nsult-global-ar/blob/main/sbom.json",
+        "hash": "sha256:964217ec7b658128f2a4e572a80058cf2be9143980865a814669e652498bafb5"
+      },
+      "doctrine": {
+        "hiddenEngine": true,
+        "agentsNotPeople": true,
+        "chainIsTrustLayer": true,
+        "passwordCustody": "none"
+      }
+    },
+    {
+      "name": "k0nsult-global-cm",
+      "url": "https://github.com/0n40i4/k0nsult-global-cm",
+      "publiccodeUrl": "https://github.com/0n40i4/k0nsult-global-cm/blob/main/publiccode.yml",
+      "status": "CONTROLLED_RESEARCH",
+      "evidenceClass": "DOWOD",
+      "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
+      "manifestHash": "sha256:9612739bf192292358613ce3f35afba7bb0e0a363631124ec221e3a27143c9d6",
+      "sbom": {
+        "present": true,
+        "format": "CycloneDX-1.5",
+        "url": "https://github.com/0n40i4/k0nsult-global-cm/blob/main/sbom.json",
+        "hash": "sha256:dac57712dd4dbb409839e7bd6baaa0f122720ae331dc452f11e7d09e19771aa2"
+      },
+      "doctrine": {
+        "hiddenEngine": true,
+        "agentsNotPeople": true,
+        "chainIsTrustLayer": true,
+        "passwordCustody": "none"
+      }
+    },
+    {
+      "name": "k0nsult-governance",
+      "url": "https://github.com/0n40i4/k0nsult-governance",
+      "publiccodeUrl": "https://github.com/0n40i4/k0nsult-governance/blob/main/publiccode.yml",
+      "status": "CONTROLLED_RESEARCH",
+      "evidenceClass": "DOWOD",
+      "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
+      "manifestHash": "sha256:42c5b71c40cd8cf091d464c9582bce4496583186945929363aef7fc2816c46f3",
+      "sbom": {
+        "present": true,
+        "format": "CycloneDX-1.5",
+        "url": "https://github.com/0n40i4/k0nsult-governance/blob/main/sbom.json",
+        "hash": "sha256:b20a16f459112be1b602a9801a92ac222d2a9f71c309b2e63747c02b8738f645"
+      },
+      "doctrine": {
+        "hiddenEngine": true,
+        "agentsNotPeople": true,
+        "chainIsTrustLayer": true,
+        "passwordCustody": "none"
+      }
+    },
+    {
+      "name": "k0nsult-kontrola",
+      "url": "https://github.com/0n40i4/k0nsult-kontrola",
+      "status": "REPO_ONLY",
+      "evidenceClass": "GAP",
+      "evidenceReason": "not yet published to GitHub — publication is human-gated (see OSS-1-14)",
+      "sbom": {
+        "present": false
+      },
+      "not_published": true,
+      "doctrine": {
+        "hiddenEngine": true,
+        "agentsNotPeople": true,
+        "chainIsTrustLayer": true,
+        "passwordCustody": "none"
+      }
+    },
+    {
+      "name": "k0nsult-tools",
+      "url": "https://github.com/0n40i4/k0nsult-tools",
+      "publiccodeUrl": "https://github.com/0n40i4/k0nsult-tools/blob/main/publiccode.yml",
+      "status": "CONTROLLED_RESEARCH",
+      "evidenceClass": "DOWOD",
+      "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
+      "manifestHash": "sha256:f3a017338e092ba8675836a21f556acbbc9978dfa1685358d97eba693ef0bb59",
+      "sbom": {
+        "present": true,
+        "format": "CycloneDX-1.5",
+        "url": "https://github.com/0n40i4/k0nsult-tools/blob/main/sbom.json",
+        "hash": "sha256:80e84d2fd316f25afee5bef44d5b46ed30b339c6275217e2672b3ac90ce5f986"
+      },
+      "doctrine": {
+        "hiddenEngine": true,
+        "agentsNotPeople": true,
+        "chainIsTrustLayer": true,
+        "passwordCustody": "none"
+      }
+    },
+    {
+      "name": "k0nsult-uni0nai",
+      "url": "https://github.com/0n40i4/k0nsult-uni0nai",
+      "publiccodeUrl": "https://github.com/0n40i4/k0nsult-uni0nai/blob/main/publiccode.yml",
+      "status": "CONTROLLED_RESEARCH",
+      "evidenceClass": "DOWOD",
+      "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
+      "manifestHash": "sha256:0a824f353b9d8e08a8cc176c046c64d4b24604ec043390914ef50f6794afd997",
+      "sbom": {
+        "present": true,
+        "format": "CycloneDX-1.5",
+        "url": "https://github.com/0n40i4/k0nsult-uni0nai/blob/main/sbom.json",
+        "hash": "sha256:af21ab9324b2863abaab69faf12822fde70a47c8ec4ce7d072fd164f6d590559"
+      },
+      "doctrine": {
+        "hiddenEngine": true,
+        "agentsNotPeople": true,
+        "chainIsTrustLayer": true,
+        "passwordCustody": "none"
+      }
+    }
+  ]
+}

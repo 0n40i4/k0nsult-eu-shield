@@ -108,7 +108,7 @@ repos:
 
   - name: k0nsult-tools
     url: https://github.com/0n40i4/k0nsult-tools
-    local_path: .   # when invoked from within k0nsult-tools itself
+    local_path: ../k0nsult-tools   # relative to THIS config file's directory (k0nsult-eu-shield), not to the invoking shell's cwd
     manifest_path: sbom.json
     license_path: LICENSE
     sbom_path: sbom.json
