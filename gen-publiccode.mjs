@@ -473,6 +473,55 @@ export function toYaml(obj) {
   return header + yamlLines(obj, 0).join('\n') + '\n';
 }
 
+// ---------------------------------------------------------------------------
+// --verify (OSS-0-03): regenerate to memory from the SAME on-disk inputs and
+// diff byte-for-byte against the committed publiccode.yml. Detects drift
+// between the repo's actual state (LICENSE/README/sbom.json) and what was
+// last committed, without ever writing to disk. Read-only, offline.
+// ---------------------------------------------------------------------------
+
+// name/url/x-k0nsult.status/branch are re-derived from the EXISTING file's own
+// deterministic (single-quoted, 2-space-indent) YAML shape — see toYaml()/
+// yamlLines() above. This tool stays zero-dependency (no YAML parser); the
+// extraction only needs to be as general as the output this tool itself
+// produces, never arbitrary hand-edited YAML.
+export function extractVerifyParams(ymlText) {
+  const name = /^name: '([^']*)'$/m.exec(ymlText)?.[1];
+  const url = /^url: '([^']*)'$/m.exec(ymlText)?.[1];
+  const status = /^ {2}status: '([^']*)'$/m.exec(ymlText)?.[1];
+  const branch = /\/blob\/([^/]+)\/sbom\.json'$/m.exec(ymlText)?.[1] || 'main';
+  return { name, url, status, branch };
+}
+
+/**
+ * verifyPubliccode(root, outPath) => { ok: boolean, reason?: string, expected?: string, actual?: string }
+ * Regenerates publiccode.yml from --root inputs using the params embedded in
+ * the file already at outPath, and compares byte-for-byte.
+ */
+export function verifyPubliccode(root, outPath) {
+  const existingBuf = readIfExists(outPath);
+  if (!existingBuf) {
+    return { ok: false, reason: `no existing file to verify at ${outPath} (nothing committed yet)` };
+  }
+  const existing = existingBuf.toString('utf8');
+  const params = extractVerifyParams(existing);
+  if (!params.name || !params.url || !params.status) {
+    return { ok: false, reason: 'could not extract name/url/x-k0nsult.status from existing publiccode.yml — not in the expected generated shape' };
+  }
+  const inputs = readRepo(root);
+  let regenerated;
+  try {
+    const { publiccode } = generate(inputs, { repo: params.name, url: params.url, branch: params.branch, status: params.status });
+    regenerated = toYaml(publiccode);
+  } catch (e) {
+    return { ok: false, reason: `regeneration failed: ${e.name || 'Error'}: ${e.message}` };
+  }
+  if (regenerated !== existing) {
+    return { ok: false, reason: 'regenerated publiccode.yml differs from the committed file (drift detected)', expected: existing, actual: regenerated };
+  }
+  return { ok: true };
+}
+
 // Build (or merge into) the aggregated index.json wrapper.
 export function buildIndex(entries, generatedAt) {
   return {
@@ -668,6 +717,52 @@ function runSelftest() {
       ok('negative: malformed hash => FAIL (V5 hash format)');
     } catch (e) { fail('negative: malformed hash => FAIL (V5 hash format)', e.message); }
 
+    // --- POSITIVE 3: --verify => ok=true on an unmodified generated file ------
+    try {
+      const dir = makeTmpDir(); dirs.push(dir);
+      fs.writeFileSync(path.join(dir, 'LICENSE'), FIXTURE_LICENSE);
+      fs.writeFileSync(path.join(dir, 'sbom.json'), JSON.stringify(fixtureSbom(), null, 2));
+      fs.writeFileSync(path.join(dir, 'README.md'), '# fixture-repo\n\nVerify-mode fixture.\n');
+      const inputs = readRepo(dir);
+      const { publiccode } = generate(inputs, { repo: 'verify-fixture', status: 'CONTROLLED_POC' });
+      const outPath = path.join(dir, 'publiccode.yml');
+      fs.writeFileSync(outPath, toYaml(publiccode));
+      const result = verifyPubliccode(dir, outPath);
+      if (result.ok !== true) throw new Error(`expected ok=true, got reason: ${result.reason}`);
+      ok('positive: --verify matches an unmodified generated publiccode.yml');
+    } catch (e) { fail('positive: --verify matches an unmodified generated publiccode.yml', e.message); }
+
+    // --- NEGATIVE 3c: --verify detects drift when repo content changes but
+    // publiccode.yml was not regenerated (the actual failure mode this closes:
+    // "publiccode.yml can drift from the real repo state undetected") ---------
+    try {
+      const dir = makeTmpDir(); dirs.push(dir);
+      fs.writeFileSync(path.join(dir, 'LICENSE'), FIXTURE_LICENSE);
+      fs.writeFileSync(path.join(dir, 'sbom.json'), JSON.stringify(fixtureSbom(), null, 2));
+      fs.writeFileSync(path.join(dir, 'README.md'), '# fixture-repo\n\nVerify-mode fixture.\n');
+      const inputs = readRepo(dir);
+      const { publiccode } = generate(inputs, { repo: 'verify-fixture', status: 'CONTROLLED_POC' });
+      const outPath = path.join(dir, 'publiccode.yml');
+      fs.writeFileSync(outPath, toYaml(publiccode));
+      // Repo content changes (new SBOM component => new manifest hash) but
+      // publiccode.yml is NOT regenerated — this is the real drift scenario.
+      const changedSbom = fixtureSbom();
+      changedSbom.components.push({ type: 'file', name: 'CHANGELOG.md', hashes: [{ alg: 'SHA-256', content: 'b'.repeat(64) }] });
+      fs.writeFileSync(path.join(dir, 'sbom.json'), JSON.stringify(changedSbom, null, 2));
+      const result = verifyPubliccode(dir, outPath);
+      if (result.ok !== false) throw new Error('drift was NOT detected after sbom.json changed underneath a stale publiccode.yml');
+      ok('negative: --verify detects drift when repo content changes but publiccode.yml is stale');
+    } catch (e) { fail('negative: --verify detects drift when repo content changes but publiccode.yml is stale', e.message); }
+
+    // --- NEGATIVE 3d: --verify with no existing file => ok=false, no throw ----
+    try {
+      const dir = makeTmpDir(); dirs.push(dir);
+      const result = verifyPubliccode(dir, path.join(dir, 'publiccode.yml'));
+      if (result.ok !== false) throw new Error('missing file should not verify as ok');
+      if (!/no existing file/.test(result.reason || '')) throw new Error(`unexpected reason: ${result.reason}`);
+      ok('negative: --verify with no existing publiccode.yml => ok=false, clear reason');
+    } catch (e) { fail('negative: --verify with no existing publiccode.yml => ok=false, clear reason', e.message); }
+
     // --- NEGATIVE 7: missing --root / repo => InputError ----------------------
     try {
       let threw = false;
@@ -702,6 +797,9 @@ const HELP = `gen-publiccode.mjs — publiccode.yml + index.json generator (${SP
   node gen-publiccode.mjs --root <repoDir> --status <${STATUS_CLASSES.join('|')}>
                           [--out publiccode.yml] [--index index.json]
                           [--repo <name>] [--url <https url>] [--stdout]
+  node gen-publiccode.mjs --root <repoDir> --verify [--out publiccode.yml]
+                          regenerate in-memory from --root and diff byte-for-byte
+                          against the existing file; exit 1 on drift, no write.
   node gen-publiccode.mjs --selftest    built-in fixture (positive + NEGATIVE), exit 0/1
   node gen-publiccode.mjs --help
 
@@ -710,13 +808,13 @@ x-k0nsult) and an index.json entry. --status is REQUIRED and never defaulted (cl
 <= proof — SPEC SS4.1.1); a missing/unrecognised value is a hard InputError (exit 2).
 Doctrine: hidden engine, agents-not-people, claim<=proof, No Password Custody (this
 tool NEVER signs). Read-only, offline.
-Exit: 0 ok · 1 validation · 2 missing input · 3 doctrine leak (PII / engine).`;
+Exit: 0 ok · 1 validation/drift · 2 missing input · 3 doctrine leak (PII / engine).`;
 
 function parseArgs(args) {
   const o = {};
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
-    if (a === '--stdout') o.stdout = true;
+    if (a === '--stdout' || a === '--verify') o[a.slice(2)] = true;
     else if (a.startsWith('--')) { o[a.slice(2)] = args[i + 1]; i++; }
   }
   return o;
@@ -733,6 +831,19 @@ function main(argv) {
   const o = parseArgs(args);
   try {
     if (!o.root) throw new InputError('--root <repoDir> is required');
+
+    if (o.verify) {
+      const outPath = o.out || path.join(o.root, 'publiccode.yml');
+      const result = verifyPubliccode(o.root, outPath);
+      if (result.ok) {
+        process.stdout.write(`OK — ${outPath} matches regeneration from current repo state.\n`);
+        process.exit(0);
+      } else {
+        process.stderr.write(`DRIFT — ${outPath}: ${result.reason}\n`);
+        process.exit(1);
+      }
+    }
+
     const repo = o.repo || path.basename(path.resolve(o.root));
     const inputs = readRepo(o.root);
     const { publiccode, entry } = generate(inputs, { repo, url: o.url, branch: o.branch, status: o.status });
