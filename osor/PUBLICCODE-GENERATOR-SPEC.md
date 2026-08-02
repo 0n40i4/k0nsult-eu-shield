@@ -1,6 +1,6 @@
 # PUBLICCODE-GENERATOR-SPEC
 
-> **evidence_class: GAP** — Ten dokument jest SPECYFIKACJĄ (jawny ROADMAP). Opisuje generator, którego jeszcze nie ma. Format `publiccode.yml` v0.4 (Developers Italia / OSOR) jest zewnętrznym standardem weryfikowalnym (DOWÓD); wszystko oznaczone `[GAP]` poniżej jest zobowiązaniem do zbudowania, nie stanem istniejącym.
+> **evidence_class: mieszany (patrz §11)** — skorygowano 2026-08-02 (OSS-0-11): poprzednia wersja tego nagłówka twierdziła „Opisuje generator, którego jeszcze nie ma" — nieprawdziwe od commitów 2026-07-21/22. Generator (`gen-publiccode.mjs`, ten sam katalog nadrzędny) **działa i ma selftest**: `--root` (generacja `publiccode.yml`), `--verify` (regeneracja + diff bajt-w-bajt, OSS-0-03), `--config`/`--emit-index` (agregacja `index.json`, OSS-0-10) — wszystkie trzy tryby zielone (`node gen-publiccode.mjs --selftest` → 18/18, 2026-08-02). To, co NADAL jest `[GAP]`, jest oznaczone jako takie punktowo w treści poniżej (m.in. §9 — kontrakt CLI `publiccode-generator build/validate` nigdy nie został zaimplementowany pod tą nazwą; zaimplementowany interfejs to realne flagi `gen-publiccode.mjs` opisane w jego własnym `--help`, nie ten kontrakt). Format `publiccode.yml` v0.4 (Developers Italia / OSOR) pozostaje zewnętrznym standardem weryfikowalnym (DOWÓD).
 >
 > **Doktryna (inwarianty niepodlegające negocjacji):**
 > - **silnik ukryty** — SPEC NIE zawiera i NIE opisuje kodu `k0nsult.cloud`; generator operuje wyłącznie na publicznych metadanych repo.
@@ -371,9 +371,9 @@ Generator uruchamia walidator PRZED emisją. Twarde reguły (naruszenie = niepow
 
 ---
 
-## 9. Powierzchnia CLI (kontrakt, bez implementacji)
+## 9. Powierzchnia CLI (kontrakt oryginalny) i rzeczywisty interfejs (skorygowane 2026-08-02)
 
-> `[GAP]` — kontrakt interfejsu; implementacja to osobny artefakt fali wykonawczej, poza tym SPEC-em (silnik ukryty).
+> `[GAP]` — poniższy blok `publiccode-generator build/validate` to oryginalny kontrakt interfejsu z pierwszej wersji tego SPEC-u. Nigdy nie został zaimplementowany pod tą nazwą/kształtem (brak podkomend `build`/`validate`, brak binarki `publiccode-generator`) — pozostaje tu jako historyczny zapis intencji, nie jako opis stanu.
 
 ```
 publiccode-generator build \
@@ -386,7 +386,18 @@ publiccode-generator validate \
   --schema ./index.schema.json      # egzekwuje V1–V6 (§7)
 ```
 
-Kody wyjścia: `0` = OK; `1` = naruszenie walidacji; `2` = brak wymaganego wejścia; `3` = wykryty wyciek doktryny (V3/V4).
+**Rzeczywisty interfejs (DOWÓD — zaimplementowany, `gen-publiccode.mjs`, ten sam katalog):**
+
+```
+node gen-publiccode.mjs --root <repoDir> --status <ENUM> [--out publiccode.yml] [--index index.json]
+node gen-publiccode.mjs --root <repoDir> --verify [--out publiccode.yml]
+node gen-publiccode.mjs --config generator.config.yml --emit-index --out index.json
+node gen-publiccode.mjs --selftest
+```
+
+Różni się od kontraktu §9 oryginalnego celowo: jeden plik CLI zamiast podkomend `build`/`validate`, `--status` jest obowiązkowy (nigdy nie domyślny, §4.1.1), `--verify` (zamiast osobnej podkomendy `validate`) porównuje regenerację bajt-w-bajt zamiast walidować względem `index.schema.json` (ten plik schematu, §4.2, nie istnieje jako osobny artefakt — reguły V1–V6 są zaimplementowane bezpośrednio w `validatePubliccode()`/`validateEntry()` w kodzie).
+
+Kody wyjścia (zaimplementowany interfejs, zweryfikowane w kodzie): `0` = OK; `1` = naruszenie walidacji / dryf `--verify`; `2` = brak wymaganego wejścia (w tym brak/nierozpoznana wartość `--status`); `3` = wykryty wyciek doktryny (V3/V4).
 
 ---
 
@@ -400,13 +411,18 @@ Kody wyjścia: `0` = OK; `1` = naruszenie walidacji; `2` = brak wymaganego wejś
 
 ---
 
-## 11. Status pól
+## 11. Status pól (skorygowane 2026-08-02, OSS-0-11)
 
 | Sekcja | Klasa | Uwaga |
 |---|---|---|
 | Format publiccode.yml v0.4 | DOWÓD | zewnętrzny standard, weryfikowalny |
-| Schemat `index.json` (§4.2) | DOWÓD | schemat składniowo poprawny, walidowalny |
-| Generator (build/validate) | GAP | ROADMAP — do zbudowania |
-| Rozszerzenie `x-k0nsult` | GAP | ROADMAP — namespace zaproponowany |
-| Przykładowe hashe | NARRACJA | placeholdery ilustracyjne |
-| Inwarianty doktryny | DOWÓD | kontrakt niezmienny, egzekwowany przez V3–V6 |
+| Schemat `index.json` (§4.2) | DOWÓD | schemat składniowo poprawny; struktura zaimplementowana w `buildIndex()`, ale osobny plik `index.schema.json` (§9 oryginalne) nie istnieje — reguły V1–V6 żyją w kodzie walidatora, nie w osobnym artefakcie JSON Schema |
+| Generator — `--root` (emisja `publiccode.yml`) | DOWÓD | zaimplementowany, `gen-publiccode.mjs`, selftest zielony |
+| Generator — `--verify` (OSS-0-03) | DOWÓD | zaimplementowany; wykrywa dryf treści repo vs. plik zapisany, testowane na `k0nsult-chain` (dryf oczekiwany do czasu Fali 1 — brak `x-k0nsult.status`, WYMAGA_ACK) |
+| Generator — `--config`/`--emit-index` (OSS-0-10) | DOWÓD | zaimplementowany; realny przebieg na 11 repo → `index.json` z 11 wpisami, zweryfikowane |
+| Generator — kontrakt `build`/`validate` (§9 oryginalne) | GAP | nigdy niezaimplementowany pod tą nazwą; zaimplementowany interfejs ma inny kształt (patrz §9, sekcja „Rzeczywisty interfejs") |
+| Rozszerzenie `x-k0nsult.evidence_class` | DOWÓD | zaimplementowany od początku (`gen-publiccode.mjs`) |
+| Rozszerzenie `x-k0nsult.status` (§4.1.1, OSS-0-01/0-02) | DOWÓD | pole zaimplementowane i wymagane (nigdy niedomyślne); JSON Schema przenośny w `k0nsult-tools/schema/x-k0nsult.schema.json` (OSS-0-04) |
+| Nadanie `x-k0nsult.status` per-repo (Fala 1, OSS-1-01..11) | GAP | propozycje z uzasadnieniem istnieją (`generator.config.yml`, OSS-0-09), ale WYMAGA_ACK: TAK — nic nie zostało zapisane do żadnego repo poza tym |
+| Przykładowe hashe (w treści SPEC, §4.1/§4.2) | NARRACJA | placeholdery ilustracyjne w tym dokumencie; realne hashe patrz `index.json` wygenerowany przez `--emit-index` |
+| Inwarianty doktryny | DOWÓD | kontrakt niezmienny, egzekwowany przez V3–V6 (`assertNoDoctrineLeak`, testowane negatywnie w selftest) |
