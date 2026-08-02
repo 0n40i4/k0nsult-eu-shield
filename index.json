@@ -1,6 +1,6 @@
 {
   "indexVersion": "1.0",
-  "generatedAt": "2026-08-02T18:22:46.365Z",
+  "generatedAt": "2026-08-02T18:45:07.631Z",
   "generator": {
     "name": "publiccode-generator",
     "version": "0.1.0",
@@ -14,12 +14,12 @@
       "status": "CONTROLLED_RESEARCH",
       "evidenceClass": "DOWOD",
       "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
-      "manifestHash": "sha256:70ebb84111c7fd9e32eec18fa495850f18501da4bc6724709e21b2e0239938b2",
+      "manifestHash": "sha256:44d38dc2a5c3091d740d8db4ac905878a486adc7cd38b7cea83e0daf7cb961bf",
       "sbom": {
         "present": true,
         "format": "CycloneDX-1.5",
         "url": "https://github.com/0n40i4/k0nsult-ai-truth-core/blob/main/sbom.json",
-        "hash": "sha256:9dea2c7ef89c166b912f2bdd9e825375fb4b8a4a943c2cfec08a81799ba2adad"
+        "hash": "sha256:656b85e01d63db28023fd34d273a7bed0a780d57ec5fdbff6645ab7edc3d3cb8"
       },
       "doctrine": {
         "hiddenEngine": true,
@@ -72,12 +72,12 @@
       "status": "ROADMAP",
       "evidenceClass": "DOWOD",
       "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
-      "manifestHash": "sha256:8a6c2b05c2dffcdeeb1cb41c9ba332dd2d70ca17fd7b48950181e5118599989d",
+      "manifestHash": "sha256:556da3f02a0fa009dee6d20dc06a2148557ddd9bdc683ce535e37707e7e77fb5",
       "sbom": {
         "present": true,
         "format": "CycloneDX-1.5",
         "url": "https://github.com/0n40i4/k0nsult-country-template/blob/main/sbom.json",
-        "hash": "sha256:e91d8a1ca54c793370b4bc481d4258fdaeb4b446791ec56061fc958cf57f5c47"
+        "hash": "sha256:8a27e75aee103482c34c1eddcf70789a49e5caa573e93722f5c3f9d82a032322"
       },
       "doctrine": {
         "hiddenEngine": true,
@@ -93,12 +93,12 @@
       "status": "CONTROLLED_RESEARCH",
       "evidenceClass": "DOWOD",
       "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
-      "manifestHash": "sha256:5031c916514a44ffbd04dd6d756866800e1a79d60d809c484dcb194973d3b79b",
+      "manifestHash": "sha256:89cf3240b1716f65622ee92f63e2dafeda3e12c134e38c9298ab9e40220b6991",
       "sbom": {
         "present": true,
         "format": "CycloneDX-1.5",
         "url": "https://github.com/0n40i4/k0nsult-eu-shield/blob/main/sbom.json",
-        "hash": "sha256:21f10a92be5902fc47fca475fbfa51a8f463b9b1626b3f4adafaf118d7c30004"
+        "hash": "sha256:d2bcbba1784f059af71de93f64e9ec4299147202e2cfc6e159f44d0ff24d63c3"
       },
       "doctrine": {
         "hiddenEngine": true,
@@ -114,12 +114,12 @@
       "status": "ROADMAP",
       "evidenceClass": "DOWOD",
       "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
-      "manifestHash": "sha256:38d2f69fb755173ceee4769559d9af8ce1759636f925f4c8edf971099f3298c7",
+      "manifestHash": "sha256:75e0e862d8858c64e7c4c15b10f24542805174d67522b93de81a3d373c55f7f0",
       "sbom": {
         "present": true,
         "format": "CycloneDX-1.5",
         "url": "https://github.com/0n40i4/k0nsult-global-ar/blob/main/sbom.json",
-        "hash": "sha256:964217ec7b658128f2a4e572a80058cf2be9143980865a814669e652498bafb5"
+        "hash": "sha256:5e114c6bdf13bca3bff16b62d41bf74ec8909603a9d70cf04ca874e0c837ca55"
       },
       "doctrine": {
         "hiddenEngine": true,
@@ -135,12 +135,12 @@
       "status": "CONTROLLED_RESEARCH",
       "evidenceClass": "DOWOD",
       "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
-      "manifestHash": "sha256:9612739bf192292358613ce3f35afba7bb0e0a363631124ec221e3a27143c9d6",
+      "manifestHash": "sha256:00966368d358bc7cee5aab0e54e2515a6b5a046766e0d45ec11d56934ae1219e",
       "sbom": {
         "present": true,
         "format": "CycloneDX-1.5",
         "url": "https://github.com/0n40i4/k0nsult-global-cm/blob/main/sbom.json",
-        "hash": "sha256:dac57712dd4dbb409839e7bd6baaa0f122720ae331dc452f11e7d09e19771aa2"
+        "hash": "sha256:c1fd650b70576bd166038796b76cd967ced1ea318380e61c5905a3959836b50a"
       },
       "doctrine": {
         "hiddenEngine": true,
@@ -156,12 +156,12 @@
       "status": "CONTROLLED_RESEARCH",
       "evidenceClass": "DOWOD",
       "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
-      "manifestHash": "sha256:42c5b71c40cd8cf091d464c9582bce4496583186945929363aef7fc2816c46f3",
+      "manifestHash": "sha256:57b833080d7c2d68083b14a85ca7b448d198addf8b3e0e1c1bd54cd2aaebfb79",
       "sbom": {
         "present": true,
         "format": "CycloneDX-1.5",
         "url": "https://github.com/0n40i4/k0nsult-governance/blob/main/sbom.json",
-        "hash": "sha256:b20a16f459112be1b602a9801a92ac222d2a9f71c309b2e63747c02b8738f645"
+        "hash": "sha256:4bc29b83845d6a25fa6679ffd59d2b19168794f8847dbbecc8c932391572733a"
       },
       "doctrine": {
         "hiddenEngine": true,
@@ -194,12 +194,12 @@
       "status": "CONTROLLED_RESEARCH",
       "evidenceClass": "DOWOD",
       "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
-      "manifestHash": "sha256:f3a017338e092ba8675836a21f556acbbc9978dfa1685358d97eba693ef0bb59",
+      "manifestHash": "sha256:ce8d00980f8269b0339cb2275b1b33f64c46c61843a903887aea312ac39f81d5",
       "sbom": {
         "present": true,
         "format": "CycloneDX-1.5",
         "url": "https://github.com/0n40i4/k0nsult-tools/blob/main/sbom.json",
-        "hash": "sha256:80e84d2fd316f25afee5bef44d5b46ed30b339c6275217e2672b3ac90ce5f986"
+        "hash": "sha256:622e79db4009732713b8273fc8c5e30598fb67f35a496d98202187b2da8c7b05"
       },
       "doctrine": {
         "hiddenEngine": true,
@@ -215,12 +215,12 @@
       "status": "CONTROLLED_RESEARCH",
       "evidenceClass": "DOWOD",
       "evidenceReason": "manifest hash + CycloneDX-1.5 SBOM + Apache-2.0 verified",
-      "manifestHash": "sha256:0a824f353b9d8e08a8cc176c046c64d4b24604ec043390914ef50f6794afd997",
+      "manifestHash": "sha256:0d1d45a2de2ba0e794b9151f7b3c6c624179a9eee1e5228c21ca8fdf86af2fc2",
       "sbom": {
         "present": true,
         "format": "CycloneDX-1.5",
         "url": "https://github.com/0n40i4/k0nsult-uni0nai/blob/main/sbom.json",
-        "hash": "sha256:af21ab9324b2863abaab69faf12822fde70a47c8ec4ce7d072fd164f6d590559"
+        "hash": "sha256:1a1e201f3c27abeb2ee3091fdeae114d09d6d64209927a0b841b2fb03dbd80db"
       },
       "doctrine": {
         "hiddenEngine": true,
