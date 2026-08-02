@@ -38,6 +38,16 @@ const GITHUB_BASE = `https://github.com/${OWNER}`;
 const HASH_RE = /^sha256:[0-9a-f]{64}$/;
 const EVIDENCE_CLASSES = Object.freeze(['DOWOD', 'GAP', 'NARRACJA']);
 
+// x-k0nsult.status — exposure/proof level (NOT code maturity, that's publiccode's
+// developmentStatus). Canonical 12-value enum, operator-authoritative
+// (02_ZASADY_ROJU.md SS R9). See osor/PUBLICCODE-GENERATOR-SPEC.md SS4.1.1.
+// A missing value is NEVER defaulted — see InputError below (claim <= proof).
+export const STATUS_CLASSES = Object.freeze([
+  'REPO_ONLY', 'DEPLOYED_UNVERIFIED', 'CONTROLLED_TEST', 'CONTROLLED_POC',
+  'CONTROLLED_RESEARCH', 'PUBLIC_TESTNET', 'PUBLIC_LIVE', 'GATED',
+  'DEGRADED', 'UNAVAILABLE', 'ROADMAP', 'SUPERSEDED',
+]);
+
 // agents-not-people: presence of any of these keys anywhere in the OUTPUT is a
 // hard failure. We exclude identity by construction, we do not scrub free text.
 const FORBIDDEN_PII_KEYS = Object.freeze([
@@ -212,6 +222,16 @@ export function generate(inputs, opts = {}) {
   if (typeof repo !== 'string' || repo.length === 0) {
     throw new InputError('opts.repo (repository name) is required');
   }
+  // x-k0nsult.status: required, never defaulted (claim <= proof — see SPEC SS4.1.1).
+  if (typeof opts.status !== 'string' || opts.status.length === 0) {
+    throw new InputError(
+      `--status is required (one of: ${STATUS_CLASSES.join('|')}) — a repo without ` +
+      'a declared exposure/proof status must not silently claim one'
+    );
+  }
+  if (!STATUS_CLASSES.includes(opts.status)) {
+    throw new InputError(`--status "${opts.status}" is not a recognised value (one of: ${STATUS_CLASSES.join('|')})`);
+  }
   const url = opts.url || `${GITHUB_BASE}/${repo}`;
   const branch = opts.branch || 'main';
 
@@ -274,6 +294,7 @@ export function generate(inputs, opts = {}) {
     },
     'x-k0nsult': {
       doctrine: { ...DOCTRINE },
+      status: opts.status,
       evidence_class: ev.evidence_class,
       evidence_reason: ev.evidence_reason,
       manifest: {
@@ -295,6 +316,7 @@ export function generate(inputs, opts = {}) {
     name: repo,
     url,
     publiccodeUrl: `${url}/blob/${branch}/publiccode.yml`,
+    status: opts.status,
     evidenceClass: ev.evidence_class,
     evidenceReason: ev.evidence_reason,
     manifestHash: mHash || undefined,
@@ -357,6 +379,9 @@ export function validatePubliccode(pc) {
   const x = pc['x-k0nsult'];
   if (!x || !EVIDENCE_CLASSES.includes(x.evidence_class)) {
     throw new ValidationError('x-k0nsult.evidence_class must be DOWOD|GAP|NARRACJA');
+  }
+  if (!x.status || !STATUS_CLASSES.includes(x.status)) {
+    throw new ValidationError(`x-k0nsult.status must be one of: ${STATUS_CLASSES.join('|')}`);
   }
   // V5 hash format (only when a real hash is claimed, not the ABSENT sentinel).
   if (x.manifest && x.manifest.hash && x.manifest.hash !== 'ABSENT' && !HASH_RE.test(x.manifest.hash)) {
@@ -512,7 +537,7 @@ function runSelftest() {
         '# fixture-repo\n\nEvidence-first EU transparency surface for the shield.\n');
 
       const inputs = readRepo(dir);
-      const { publiccode, entry } = generate(inputs, { repo: 'k0nsult-eu-shield' });
+      const { publiccode, entry } = generate(inputs, { repo: 'k0nsult-eu-shield', status: 'REPO_ONLY' });
 
       // required publiccode fields
       if (publiccode.publiccodeYmlVersion !== '0.4') throw new Error('bad version');
@@ -522,6 +547,7 @@ function runSelftest() {
       if (!publiccode.description.en.shortDescription) throw new Error('missing description');
       const x = publiccode['x-k0nsult'];
       if (x.evidence_class !== 'DOWOD') throw new Error(`expected DOWOD, got ${x.evidence_class}`);
+      if (x.status !== 'REPO_ONLY') throw new Error(`expected status REPO_ONLY, got ${x.status}`);
       if (!HASH_RE.test(x.manifest.hash)) throw new Error('bad manifest hash');
       if (!HASH_RE.test(x.sbom.hash)) throw new Error('bad sbom hash');
       if (!x.sbom.url || !/sbom\.json$/.test(x.sbom.url)) throw new Error('missing sbom-link');
@@ -529,6 +555,7 @@ function runSelftest() {
       if (x.provenance_chain[0].prev !== null) throw new Error('genesis prev must be null');
       // required index entry fields
       if (entry.evidenceClass !== 'DOWOD') throw new Error('entry not DOWOD');
+      if (entry.status !== 'REPO_ONLY') throw new Error('entry status');
       if (!HASH_RE.test(entry.manifestHash)) throw new Error('entry manifestHash');
       if (entry.sbom.present !== true || !HASH_RE.test(entry.sbom.hash)) throw new Error('entry sbom');
       // YAML round-trips to a non-empty string, no engine leak
@@ -552,7 +579,7 @@ function runSelftest() {
       fs.writeFileSync(path.join(dir, 'LICENSE'), FIXTURE_LICENSE);
       fs.writeFileSync(path.join(dir, 'README.md'), '# r\n\nNo SBOM here yet.\n');
       const inputs = readRepo(dir);
-      const { publiccode, entry } = generate(inputs, { repo: 'no-sbom-repo' });
+      const { publiccode, entry } = generate(inputs, { repo: 'no-sbom-repo', status: 'ROADMAP' });
       if (publiccode['x-k0nsult'].evidence_class === 'DOWOD') throw new Error('must not claim DOWOD without SBOM');
       if (entry.evidenceClass !== 'GAP') throw new Error(`expected GAP, got ${entry.evidenceClass}`);
       if (entry.sbom.present !== false) throw new Error('sbom.present must be false');
@@ -565,7 +592,7 @@ function runSelftest() {
       fs.writeFileSync(path.join(dir, 'LICENSE'), 'All rights reserved. Proprietary.\n');
       fs.writeFileSync(path.join(dir, 'sbom.json'), JSON.stringify(fixtureSbom()));
       const inputs = readRepo(dir);
-      const { publiccode } = generate(inputs, { repo: 'proprietary-repo' });
+      const { publiccode } = generate(inputs, { repo: 'proprietary-repo', status: 'REPO_ONLY' });
       if (publiccode['x-k0nsult'].evidence_class === 'DOWOD') {
         throw new Error('DOWOD claimed without a recognised SPDX license');
       }
@@ -579,6 +606,7 @@ function runSelftest() {
         legal: { license: 'Apache-2.0' },
         description: { en: { shortDescription: 'x' } },
         'x-k0nsult': {
+          status: 'REPO_ONLY',
           evidence_class: 'DOWOD',
           manifest: { hash: 'sha256:' + 'a'.repeat(64) },
           sbom: { present: false },
@@ -589,6 +617,19 @@ function runSelftest() {
       if (!threw) throw new Error('forged DOWOD without sbom hash was NOT rejected');
       ok('negative: DOWOD without sbom.hash => FAIL (V1 claim <= proof)');
     } catch (e) { fail('negative: DOWOD without sbom.hash => FAIL (V1 claim <= proof)', e.message); }
+
+    // --- NEGATIVE 3b: missing status => InputError (--status is required) -----
+    try {
+      let threw = false;
+      try { generate({ sbom: null, sbomBuf: null, description: 'd' }, { repo: 'x' }); }
+      catch (e) { threw = e instanceof InputError; }
+      if (!threw) throw new Error('missing --status was NOT rejected');
+      let threw2 = false;
+      try { generate({ sbom: null, sbomBuf: null, description: 'd' }, { repo: 'x', status: 'NOT_A_REAL_STATUS' }); }
+      catch (e) { threw2 = e instanceof InputError; }
+      if (!threw2) throw new Error('unrecognised --status value was NOT rejected');
+      ok('negative: missing/invalid --status => InputError (never defaulted)');
+    } catch (e) { fail('negative: missing/invalid --status => InputError (never defaulted)', e.message); }
 
     // --- NEGATIVE 4: PII in output => DoctrineError (V4 agents-not-people) -----
     for (const [label, poison] of [
@@ -658,14 +699,17 @@ function runSelftest() {
 
 const HELP = `gen-publiccode.mjs — publiccode.yml + index.json generator (${SPEC_REF})
 
-  node gen-publiccode.mjs --root <repoDir> [--out publiccode.yml] [--index index.json]
+  node gen-publiccode.mjs --root <repoDir> --status <${STATUS_CLASSES.join('|')}>
+                          [--out publiccode.yml] [--index index.json]
                           [--repo <name>] [--url <https url>] [--stdout]
   node gen-publiccode.mjs --selftest    built-in fixture (positive + NEGATIVE), exit 0/1
   node gen-publiccode.mjs --help
 
 Reads LICENSE / NOTICE / README / sbom.json from --root; emits publiccode.yml (v0.4 +
-x-k0nsult) and an index.json entry. Doctrine: hidden engine, agents-not-people,
-claim<=proof, No Password Custody (this tool NEVER signs). Read-only, offline.
+x-k0nsult) and an index.json entry. --status is REQUIRED and never defaulted (claim
+<= proof — SPEC SS4.1.1); a missing/unrecognised value is a hard InputError (exit 2).
+Doctrine: hidden engine, agents-not-people, claim<=proof, No Password Custody (this
+tool NEVER signs). Read-only, offline.
 Exit: 0 ok · 1 validation · 2 missing input · 3 doctrine leak (PII / engine).`;
 
 function parseArgs(args) {
@@ -691,7 +735,7 @@ function main(argv) {
     if (!o.root) throw new InputError('--root <repoDir> is required');
     const repo = o.repo || path.basename(path.resolve(o.root));
     const inputs = readRepo(o.root);
-    const { publiccode, entry } = generate(inputs, { repo, url: o.url, branch: o.branch });
+    const { publiccode, entry } = generate(inputs, { repo, url: o.url, branch: o.branch, status: o.status });
     const yml = toYaml(publiccode);
 
     if (o.stdout) {
