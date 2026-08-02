@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:e3c88df2-81d1-46c4-9cdd-e33a06dd1129",
+  "serialNumber": "urn:uuid:c0386551-91ba-44ed-baa8-c10d999b6c29",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-21T16:38:49.238Z",
+    "timestamp": "2026-08-02T18:34:39.465Z",
     "tools": [
       {
         "vendor": "K0NSULT",
@@ -45,7 +45,7 @@
       },
       {
         "name": "k0nsult:stats",
-        "value": "{\"total\":25,\"files_html\":7,\"data_json\":0,\"code_files\":3,\"other_files\":15,\"node_libraries\":0}"
+        "value": "{\"total\":27,\"files_html\":7,\"data_json\":0,\"code_files\":3,\"other_files\":17,\"node_libraries\":0}"
       }
     ]
   },
@@ -244,6 +244,38 @@
     },
     {
       "type": "file",
+      "bom-ref": "surface:CLAIMS.md",
+      "name": "CLAIMS.md",
+      "group": "other",
+      "version": "1.0.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "89c517332f0c3b8ad8fc51832c0fa0fb04ea71e3bf1029975b3a6421aae07908"
+        }
+      ],
+      "properties": [
+        {
+          "name": "k0nsult:path",
+          "value": "CLAIMS.md"
+        },
+        {
+          "name": "k0nsult:bytes",
+          "value": "3529"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
+          "name": "k0nsult:surface",
+          "value": "open-source"
+        }
+      ]
+    },
+    {
+      "type": "file",
       "bom-ref": "surface:CONTRIBUTING.md",
       "name": "CONTRIBUTING.md",
       "group": "other",
@@ -348,7 +380,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "5df05c63ecfc63f0df5cb30d15e7149583aefbb88b18e6b5afebdb9f3c442da2"
+          "content": "40210253ca5fc49744a0d6025501cefe893f0301a0d7d5a33b6f0057a3acbc21"
         }
       ],
       "properties": [
@@ -358,7 +390,39 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "32477"
+          "value": "52461"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
+          "name": "k0nsult:surface",
+          "value": "open-source"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "surface:generator.config.yml",
+      "name": "generator.config.yml",
+      "group": "other",
+      "version": "1.0.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9ea06540e7cc329b7af832b92667b485858450144645209f09634962aa9adbca"
+        }
+      ],
+      "properties": [
+        {
+          "name": "k0nsult:path",
+          "value": "generator.config.yml"
+        },
+        {
+          "name": "k0nsult:bytes",
+          "value": "5758"
         },
         {
           "name": "k0nsult:eol",
@@ -508,7 +572,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "703ea6970189ea8853c41a4b1691ca8bc30e90739622c9b8d5f97117cd303821"
+          "content": "13c36012b74993197ee155d7bb193d091339a4566a5b8e7e012b430b479c133f"
         }
       ],
       "properties": [
@@ -518,7 +582,7 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "16200"
+          "value": "22248"
         },
         {
           "name": "k0nsult:eol",
