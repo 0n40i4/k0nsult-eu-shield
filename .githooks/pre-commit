@@ -1,0 +1,13 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# .githooks/pre-commit — K0NSULT EU-SHIELD
+#
+# Cienki wrapper: cala logika w regen-sbom-precommit.mjs (latwiej testowac,
+# spojne z reszta narzedzi repo, ktore sa .mjs, nie .sh).
+#
+# Aktywacja (jednorazowo po klonie): bash .githooks/install.sh
+
+set -e
+
+HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
+node "$HOOK_DIR/regen-sbom-precommit.mjs"
