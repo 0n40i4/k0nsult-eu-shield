@@ -2,10 +2,10 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "$profile": "cyclonedx-lite (podzbior: bez services/vulnerabilities/compositions)",
-  "serialNumber": "urn:uuid:253b3ecc-8280-430f-b271-cdf22ced320f",
+  "serialNumber": "urn:uuid:bb2c0545-0a47-4c79-9d09-8ba70e5a9966",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-07-22T13:50:47.309Z",
+    "timestamp": "2026-08-16T00:22:38.801Z",
     "tools": [
       {
         "vendor": "K0NSULT",
@@ -45,7 +45,7 @@
       },
       {
         "name": "k0nsult:stats",
-        "value": "{\"total\":25,\"files_html\":7,\"data_json\":0,\"code_files\":3,\"other_files\":15,\"node_libraries\":0}"
+        "value": "{\"total\":28,\"files_html\":7,\"data_json\":0,\"code_files\":4,\"other_files\":17,\"node_libraries\":0}"
       }
     ]
   },
@@ -71,6 +71,102 @@
         {
           "name": "k0nsult:bytes",
           "value": "127"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
+          "name": "k0nsult:surface",
+          "value": "open-source"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "surface:.githooks/install.sh",
+      "name": "install.sh",
+      "group": "other",
+      "version": "1.0.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "22528923e70b9aeff5b9e917483f2f0ba3e3df499821eaa0eb59c97ac53aacd9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "k0nsult:path",
+          "value": ".githooks/install.sh"
+        },
+        {
+          "name": "k0nsult:bytes",
+          "value": "711"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
+          "name": "k0nsult:surface",
+          "value": "open-source"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "surface:.githooks/pre-commit",
+      "name": "pre-commit",
+      "group": "other",
+      "version": "1.0.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e159acf0c52cca2f22ebe666505d2acaf19321a7999e27944bf7da2a34a74539"
+        }
+      ],
+      "properties": [
+        {
+          "name": "k0nsult:path",
+          "value": ".githooks/pre-commit"
+        },
+        {
+          "name": "k0nsult:bytes",
+          "value": "387"
+        },
+        {
+          "name": "k0nsult:eol",
+          "value": "lf-normalized"
+        },
+        {
+          "name": "k0nsult:surface",
+          "value": "open-source"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "surface:.githooks/regen-sbom-precommit.mjs",
+      "name": "regen-sbom-precommit.mjs",
+      "group": "code",
+      "version": "1.0.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1117456434e3fcf8cd5a0973ab7e3bb10c8551750a1732cf22cd619c54f93f58"
+        }
+      ],
+      "properties": [
+        {
+          "name": "k0nsult:path",
+          "value": ".githooks/regen-sbom-precommit.mjs"
+        },
+        {
+          "name": "k0nsult:bytes",
+          "value": "2818"
         },
         {
           "name": "k0nsult:eol",
@@ -252,7 +348,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "96ee8f576bd5c166230b36ee08dc0dcff0f96270f794530292067b8bcb62a048"
+          "content": "f5f15994adbd9201ca677fda71ff6b110a7dd5e8d5a02c762683ab07557ad35f"
         }
       ],
       "properties": [
@@ -262,7 +358,7 @@
         },
         {
           "name": "k0nsult:bytes",
-          "value": "5362"
+          "value": "6085"
         },
         {
           "name": "k0nsult:eol",

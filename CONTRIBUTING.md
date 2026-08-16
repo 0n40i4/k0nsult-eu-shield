@@ -78,6 +78,20 @@ node ../k0nsult-tools/sbom.mjs --root . --out sbom.json
 
 A PR whose `sbom.json` does not match its file tree will be asked to regenerate.
 
+**Automate it locally.** This has been the cause of a failed `verify` run more
+than once — regen is a manual step easy to forget between "edit a file" and
+"git commit". A pre-commit hook closes that gap before it ever reaches CI:
+
+```bash
+git clone https://github.com/0n40i4/k0nsult-tools ../k0nsult-tools   # sibling clone, once
+bash .githooks/install.sh                                            # activate the hook, once
+```
+
+After that, every `git commit` recomputes `sbom.json` and stages it
+automatically if it changed. No sibling clone → the hook warns and steps
+aside (it never blocks a commit); CI's `verify.yml` still catches a real
+mismatch on push. See `.githooks/regen-sbom-precommit.mjs` for the logic.
+
 ---
 
 ## Developer Certificate of Origin (DCO)
